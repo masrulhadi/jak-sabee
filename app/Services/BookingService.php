@@ -8,12 +8,15 @@ use App\Models\FlightSeat;
 use App\Models\Passenger;
 use App\Models\Payment;
 use App\Models\User;
+use App\Traits\LogsAudit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 class BookingService
 {
+    use LogsAudit;
+
     /** Jarak minimal sebelum keberangkatan untuk membeli tiket (menit). */
     public const MIN_LEAD_MINUTES = 30;
 
@@ -55,7 +58,8 @@ class BookingService
         // menghalangi checkout ini.
         $this->sweepStaleLocks($flight);
 
-        return DB::transaction(function () use ($user, $flight, $seatIds, $passengers) {
+        /** @var Booking $booking */
+        $booking = DB::transaction(function () use ($user, $flight, $seatIds, $passengers) {
             // Kunci baris kursi agar dua checkout tidak mengambil kursi yang sama.
             $seats = FlightSeat::query()
                 ->where('flight_id', $flight->id)
@@ -123,6 +127,18 @@ class BookingService
 
             return $booking;
         });
+
+        // Audit hanya setelah transaksi commit, agar tidak ada jejak untuk
+        // booking yang batal tersimpan. Tanpa data pribadi penumpang.
+        $this->audit('booking.checkout', [
+            'booking_code' => $booking->booking_code,
+            'flight_id' => $booking->flight_id,
+            'seat_ids' => $seatIds,
+            'total_price' => $booking->total_price,
+            'passenger_count' => $booking->total_passengers,
+        ]);
+
+        return $booking;
     }
 
     /**
@@ -136,7 +152,7 @@ class BookingService
             return false;
         }
 
-        return DB::transaction(function () use ($booking) {
+        $released = DB::transaction(function () use ($booking) {
             $fresh = Booking::whereKey($booking->id)->lockForUpdate()->first();
 
             if (! $fresh || ! $fresh->isPending() || ! $fresh->hasTimedOut()) {
@@ -149,6 +165,14 @@ class BookingService
 
             return true;
         });
+
+        if ($released) {
+            $this->audit('booking.expired', [
+                'booking_code' => $booking->booking_code,
+            ]);
+        }
+
+        return $released;
     }
 
     /**
@@ -172,6 +196,13 @@ class BookingService
                 ]);
             });
 
+        if ($released > 0) {
+            $this->audit('seats.stale_released', [
+                'flight_id' => $flight?->id,
+                'released_count' => $released,
+            ]);
+        }
+
         return $released;
     }
 
@@ -189,7 +220,7 @@ class BookingService
             throw new RuntimeException('Batas waktu pembayaran telah habis.');
         }
 
-        DB::transaction(function () use ($booking) {
+        $transactionId = DB::transaction(function () use ($booking) {
             $fresh = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
             if (! $fresh->isPending()) {
@@ -205,7 +236,14 @@ class BookingService
                     'locked_until' => null,
                     'locked_by' => null,
                 ]);
+
+            return $fresh->payment?->transaction_id;
         });
+
+        $this->audit('booking.paid', [
+            'booking_code' => $booking->booking_code,
+            'transaction_id' => $transactionId,
+        ]);
     }
 
     /**
@@ -217,12 +255,20 @@ class BookingService
             return;
         }
 
-        DB::transaction(function () use ($booking) {
+        $changed = DB::transaction(function () use ($booking) {
             $fresh = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
             $fresh->update(['status' => Booking::STATUS_EXPIRED]);
             $fresh->payment?->update(['status' => 'expire']);
             $this->releaseSeatsFor($fresh);
+
+            return true;
         });
+
+        if ($changed) {
+            $this->audit('booking.payment_failed', [
+                'booking_code' => $booking->booking_code,
+            ]);
+        }
     }
 
     /**
@@ -240,17 +286,25 @@ class BookingService
             return;
         }
 
-        DB::transaction(function () use ($booking) {
+        $cancelled = DB::transaction(function () use ($booking) {
             $fresh = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
             if (! $fresh->isPending()) {
-                return;
+                return false;
             }
 
             $fresh->update(['status' => Booking::STATUS_CANCELLED]);
             $fresh->payment?->update(['status' => 'cancel']);
             $this->releaseSeatsFor($fresh);
+
+            return true;
         });
+
+        if ($cancelled) {
+            $this->audit('booking.cancelled', [
+                'booking_code' => $booking->booking_code,
+            ]);
+        }
     }
 
     /**

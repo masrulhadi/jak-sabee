@@ -1,5 +1,6 @@
 <?php
 
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -133,6 +134,26 @@ return [
 
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
+        ],
+
+        /*
+        | Audit log booking. Satu objek JSON per baris (JSON Lines), rotasi
+        | harian dengan retensi 30 hari. Hanya ditulis oleh BookingService.
+        |
+        | Catatan: Laravel membaca nama opsi 'max_files' (fallback 'days').
+        | Keduanya diisi agar konfigurasi terbaca apa pun versinya.
+        */
+        'audit' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/audit.log'),
+            'level' => 'info',
+            'days' => 30,
+            'max_files' => 30,
+            'formatter' => JsonFormatter::class,
+            'formatter_with' => [
+                'batchMode' => JsonFormatter::BATCH_MODE_NEWLINES,
+                'appendNewline' => true,
+            ],
         ],
 
     ],
