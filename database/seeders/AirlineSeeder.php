@@ -9,17 +9,17 @@ class AirlineSeeder extends Seeder
 {
     public function run(): void
     {
+        $now = now();
+
         $airlines = [
-            ['code' => 'GA', 'name' => 'Garuda Indonesia'],
-            ['code' => 'ID', 'name' => 'Batik Air'],
-            ['code' => 'JT', 'name' => 'Lion Air'],
-            ['code' => 'QG', 'name' => 'Citilink'],
-            ['code' => 'QZ', 'name' => 'Indonesia AirAsia'],
-            ['code' => 'IU', 'name' => 'Super Air Jet'],
+            ['code' => 'GA', 'name' => 'Garuda Indonesia', 'logo' => null, 'created_at' => $now, 'updated_at' => $now],
+            ['code' => 'ID', 'name' => 'Batik Air', 'logo' => null, 'created_at' => $now, 'updated_at' => $now],
+            ['code' => 'JT', 'name' => 'Lion Air', 'logo' => null, 'created_at' => $now, 'updated_at' => $now],
+            ['code' => 'QG', 'name' => 'Citilink', 'logo' => null, 'created_at' => $now, 'updated_at' => $now],
+            ['code' => 'QZ', 'name' => 'Indonesia AirAsia', 'logo' => null, 'created_at' => $now, 'updated_at' => $now],
+            ['code' => 'IU', 'name' => 'Super Air Jet', 'logo' => null, 'created_at' => $now, 'updated_at' => $now],
         ];
 
-        foreach ($airlines as $airline) {
-            Airline::create($airline);
-        }
+        Airline::insert($airlines);
     }
 }

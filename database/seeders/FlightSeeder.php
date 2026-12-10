@@ -1,0 +1,77 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Airline;
+use App\Models\Airport;
+use App\Models\Flight;
+use App\Models\FlightSeat;
+use Illuminate\Database\Seeder;
+
+class FlightSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $airports = Airport::pluck('id', 'code');
+        $airlines = Airline::pluck('id', 'code');
+
+        $routes = [
+            // Rute Aceh & Sumatera
+            ['GA-143', 'GA', 'BTJ', 'CGK', 1, '08:30', '11:20', 1850000],
+            ['ID-6891', 'ID', 'BTJ', 'CGK', 1, '14:15', '17:05', 1490000],
+            ['IU-901', 'IU', 'BTJ', 'KNO', 1, '09:45', '10:50', 680000],
+            ['JT-305', 'JT', 'BTJ', 'KNO', 2, '15:30', '16:35', 720000],
+            ['GA-142', 'GA', 'CGK', 'BTJ', 2, '07:45', '10:35', 1820000],
+            ['QG-914', 'QG', 'KNO', 'CGK', 1, '11:00', '13:25', 1290000],
+            ['IU-842', 'IU', 'PDG', 'CGK', 1, '13:10', '15:00', 1050000],
+            ['JT-351', 'JT', 'PLM', 'CGK', 1, '16:00', '17:15', 790000],
+
+            // Rute Jawa, Bali & Nusa Tenggara
+            ['QG-810', 'QG', 'CGK', 'DPS', 1, '09:00', '11:50', 1150000],
+            ['QZ-752', 'QZ', 'CGK', 'DPS', 1, '18:20', '21:10', 980000],
+            ['GA-204', 'GA', 'CGK', 'YIA', 1, '10:15', '11:30', 920000],
+            ['IU-712', 'IU', 'CGK', 'SUB', 1, '13:00', '14:35', 890000],
+            ['ID-6540', 'ID', 'SUB', 'LBJ', 2, '08:00', '09:45', 1340000],
+
+            // Rute Kalimantan, Sulawesi & Papua
+            ['GA-562', 'GA', 'CGK', 'BPN', 1, '11:30', '14:45', 1580000],
+            ['JT-790', 'JT', 'UPG', 'DJJ', 2, '06:30', '10:45', 2250000],
+        ];
+
+        $columns = ['A', 'B', 'C', 'D', 'E', 'F'];
+        $now = now();
+
+        foreach ($routes as [$flightNo, $airlineCode, $originCode, $destCode, $dayOffset, $depTime, $arrTime, $price]) {
+            [$depHour, $depMin] = explode(':', $depTime);
+            [$arrHour, $arrMin] = explode(':', $arrTime);
+
+            $flight = Flight::create([
+                'flight_number' => $flightNo,
+                'airline_id' => $airlines[$airlineCode],
+                'origin_airport_id' => $airports[$originCode],
+                'destination_airport_id' => $airports[$destCode],
+                'departure_time' => now()->addDays($dayOffset)->setTime((int) $depHour, (int) $depMin),
+                'arrival_time' => now()->addDays($dayOffset)->setTime((int) $arrHour, (int) $arrMin),
+                'price' => $price,
+                'total_seats' => 60,
+                'status' => 'scheduled',
+            ]);
+
+            $seats = [];
+            for ($row = 1; $row <= 10; $row++) {
+                foreach ($columns as $col) {
+                    $seats[] = [
+                        'flight_id' => $flight->id,
+                        'seat_number' => $row . $col,
+                        'seat_class' => 'economy',
+                        'status' => 'available',
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+            }
+
+            FlightSeat::insert($seats);
+        }
+    }
+}
