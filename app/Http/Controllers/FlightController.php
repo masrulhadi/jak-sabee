@@ -85,7 +85,7 @@ class FlightController extends Controller
             ->where('origin_airport_id', $origin->id)
             ->where('destination_airport_id', $destination->id)
             ->whereDate('departure_time', $data['date'])
-            ->where('status', '!=', 'cancelled')
+            ->sellable()
             ->orderBy($sort === 'price' ? 'price' : 'departure_time', 'asc')
             ->get()
             // Filter penjualan masih buka (departure_time = waktu lokal bandara)

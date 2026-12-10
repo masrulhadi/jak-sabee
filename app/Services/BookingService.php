@@ -347,8 +347,12 @@ class BookingService
      */
     public function assertFlightBookable(Flight $flight): void
     {
-        if ($flight->status === 'cancelled') {
+        if ($flight->status === Flight::STATUS_CANCELLED) {
             throw new RuntimeException('Penerbangan ini sudah dibatalkan.');
+        }
+
+        if ($flight->status !== Flight::STATUS_SCHEDULED) {
+            throw new RuntimeException('Penjualan tiket sudah ditutup karena penerbangan tidak lagi berstatus terjadwal.');
         }
 
         if ($flight->departure_time === null) {

@@ -58,6 +58,7 @@ Route::middleware(['auth', AdminMiddleware::class])->prefix('admin')->name('admi
     Route::resource('flights', AdminFlightController::class);
 
     Route::get('/flights/{flight}/manifest', [AdminFlightController::class, 'manifest'])->name('flights.manifest');
+    Route::patch('/flights/{flight}/status', [AdminFlightController::class, 'updateStatus'])->name('flights.status');
 });
 
 require __DIR__.'/auth.php';

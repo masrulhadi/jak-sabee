@@ -111,9 +111,17 @@ class FlightController extends Controller
             'arrival_time' => ['required', 'date'],
             'price' => ['required', 'numeric', 'min:0'],
             'total_seats' => ['required', 'integer', 'min:1', 'max:60'],
+            // Fase 1: delay opsional. Kosongkan untuk menghapus delay.
+            'etd' => ['nullable', 'date'],
+            'eta' => ['nullable', 'date', 'after:etd'],
+            'delay_code' => ['nullable', 'integer', 'in:' . implode(',', array_keys(Flight::DELAY_CODES))],
+        ], [
+            'eta.after' => 'Perkiraan tiba (ETA) harus setelah perkiraan berangkat (ETD).',
+            'delay_code.in' => 'Kode alasan delay tidak dikenal.',
         ]);
 
         $this->validateArrivalAfterDeparture($request, $validated);
+        $this->validateDelay($validated);
 
         $hasPaidBookings = $flight->bookings()->where('status', 'paid')->exists();
 
@@ -126,6 +134,9 @@ class FlightController extends Controller
                 'destination_airport_id' => $validated['destination_airport_id'],
                 'departure_time' => $validated['departure_time'],
                 'arrival_time' => $validated['arrival_time'],
+                'etd' => $validated['etd'] ?? null,
+                'eta' => $validated['eta'] ?? null,
+                'delay_code' => $validated['delay_code'] ?? null,
                 'price' => $validated['price'],
                 'total_seats' => $validated['total_seats'],
             ]);
@@ -186,6 +197,36 @@ class FlightController extends Controller
     }
 
     /**
+     * Ubah status penerbangan (backend-only, dipakai admin/API).
+     * Transisi divalidasi di model, bukan di sini.
+     */
+    public function updateStatus(Request $request, Flight $flight)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:' . implode(',', Flight::STATUSES)],
+        ]);
+
+        try {
+            $flight->transitionTo($validated['status']);
+        } catch (\InvalidArgumentException $e) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+
+            return back()->with('error', $e->getMessage());
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Status diperbarui.',
+                'status' => $flight->fresh()->status,
+            ]);
+        }
+
+        return back()->with('success', 'Status penerbangan diperbarui menjadi ' . $validated['status'] . '.');
+    }
+
+    /**
      * Validasi arrival secara NYATA (menggunakan zona bandara), bukan
      * perbandingan string. Penerbangan lintas zona/tengah malam tetap valid.
      */
@@ -205,6 +246,48 @@ class FlightController extends Controller
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'arrival_time' => 'Waktu tiba harus setelah waktu berangkat (memperhitungkan zona waktu bandara).',
             ]);
+        }
+    }
+
+    /**
+     * Validasi aturan delay (Fase 1):
+     * - ETD boleh kosong. Bila ada dan mundur dari jadwal, kode alasan WAJIB.
+     * - Kode alasan tanpa ETD tidak bermakna, jadi ditolak.
+     * - ETA harus setelah ETD (atau jadwal bila ETD kosong).
+     *
+     * Perbandingan memakai jam dinding lokal bandara (sama seperti jadwal).
+     */
+    private function validateDelay(array $validated): void
+    {
+        $etd = $validated['etd'] ?? null;
+        $eta = $validated['eta'] ?? null;
+        $code = $validated['delay_code'] ?? null;
+        $departure = $validated['departure_time'];
+
+        if ($code !== null && $etd === null) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'delay_code' => 'Kode alasan delay hanya boleh diisi bila ETD diperbarui.',
+            ]);
+        }
+
+        // ETD mundur dari jadwal -> kode alasan wajib.
+        if ($etd !== null && \Carbon\Carbon::parse($etd)->greaterThan(\Carbon\Carbon::parse($departure))) {
+            if ($code === null) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'delay_code' => 'Kode alasan delay wajib diisi bila ETD lebih lambat dari jadwal keberangkatan.',
+                ]);
+            }
+        }
+
+        // ETA harus setelah ETD (atau setelah jadwal bila ETD dipakai).
+        if ($eta !== null) {
+            $base = \Carbon\Carbon::parse($etd ?? $departure);
+
+            if (\Carbon\Carbon::parse($eta)->lessThanOrEqualTo($base)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'eta' => 'Perkiraan tiba (ETA) harus setelah perkiraan berangkat (ETD).',
+                ]);
+            }
         }
     }
 

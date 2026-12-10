@@ -16,6 +16,58 @@ class Flight extends Model
     /** Ambang kursi menipis untuk peringatan di UI. */
     public const LOW_SEATS_THRESHOLD = 10;
 
+    // ---------------------------------------------------------------------
+    // Status penerbangan
+    // ---------------------------------------------------------------------
+
+    public const STATUS_SCHEDULED = 'scheduled';
+    public const STATUS_BOARDING = 'boarding';
+    public const STATUS_DEPARTED = 'departed';
+    public const STATUS_LANDED = 'landed';
+    public const STATUS_ARRIVED = 'arrived';
+    public const STATUS_CANCELLED = 'cancelled';
+
+    /** Semua status yang sah, berurutan sesuai alur operasional. */
+    public const STATUSES = [
+        self::STATUS_SCHEDULED,
+        self::STATUS_BOARDING,
+        self::STATUS_DEPARTED,
+        self::STATUS_LANDED,
+        self::STATUS_ARRIVED,
+        self::STATUS_CANCELLED,
+    ];
+
+    /**
+     * Peta transisi status yang diizinkan.
+     * Delay TIDAK menjadi status; penerbangan delay tetap `scheduled`
+     * sehingga masih bisa lanjut ke `boarding`.
+     */
+    public const TRANSITIONS = [
+        self::STATUS_SCHEDULED => [self::STATUS_BOARDING, self::STATUS_CANCELLED],
+        self::STATUS_BOARDING => [self::STATUS_DEPARTED, self::STATUS_CANCELLED],
+        self::STATUS_DEPARTED => [self::STATUS_LANDED],
+        self::STATUS_LANDED => [self::STATUS_ARRIVED],
+        self::STATUS_ARRIVED => [],
+        self::STATUS_CANCELLED => [],
+    ];
+
+    // ---------------------------------------------------------------------
+    // Kode alasan delay (subset IATA)
+    // ---------------------------------------------------------------------
+
+    public const DELAY_CODE_TECHNICAL = 41;
+    public const DELAY_CODE_WEATHER_DEPARTURE = 71;
+    public const DELAY_CODE_RESTRICTION_DEPARTURE = 89;
+    public const DELAY_CODE_OPERATIONAL_CONTROL = 96;
+
+    /** Daftar kode delay yang dipakai sistem beserta artinya. */
+    public const DELAY_CODES = [
+        self::DELAY_CODE_TECHNICAL => 'Kerusakan teknis pesawat',
+        self::DELAY_CODE_WEATHER_DEPARTURE => 'Cuaca di bandara keberangkatan',
+        self::DELAY_CODE_RESTRICTION_DEPARTURE => 'Pembatasan di bandara keberangkatan, termasuk ATC',
+        self::DELAY_CODE_OPERATIONAL_CONTROL => 'Keputusan kendali operasi',
+    ];
+
     protected $fillable = [
         'flight_number',
         'airline_id',
@@ -23,6 +75,9 @@ class Flight extends Model
         'destination_airport_id',
         'departure_time',
         'arrival_time',
+        'etd',
+        'eta',
+        'delay_code',
         'price',
         'total_seats',
         'status',
@@ -33,6 +88,9 @@ class Flight extends Model
         return [
             'departure_time' => 'datetime',
             'arrival_time' => 'datetime',
+            'etd' => 'datetime',
+            'eta' => 'datetime',
+            'delay_code' => 'integer',
             'price' => 'integer',
             'total_seats' => 'integer',
         ];
@@ -72,13 +130,13 @@ class Flight extends Model
     // ---------------------------------------------------------------------
 
     /**
-     * Penerbangan yang masih bisa dijual: tidak dibatalkan dan masih di atas
-     * batas check-in. Karena departure_time adalah waktu lokal bandara,
-     * kita filter di PHP agar akurat lintas zona.
+     * Penerbangan yang masih bisa dijual: hanya status `scheduled`.
+     * Karena departure_time adalah waktu lokal bandara, filter batas
+     * check-in dilakukan di PHP (lihat isSellable()).
      */
     public function scopeSellable(Builder $query): Builder
     {
-        return $query->where('status', '!=', 'cancelled');
+        return $query->where('status', self::STATUS_SCHEDULED);
     }
 
     // ---------------------------------------------------------------------
@@ -225,13 +283,121 @@ class Flight extends Model
 
     /**
      * Apakah tiket masih bisa dijual / dibeli saat ini.
+     * Hanya untuk status `scheduled` dan masih di atas batas check-in.
+     * Penerbangan yang delay tetap `scheduled`, jadi tetap bisa dijual.
      */
     public function isSellable(): bool
     {
+        if ($this->status !== self::STATUS_SCHEDULED) {
+            return false;
+        }
+
         $minutes = $this->minutesUntilDeparture();
 
-        return $this->status !== 'cancelled'
-            && $minutes !== null
+        return $minutes !== null
             && $minutes > self::MIN_LEAD_MINUTES;
+    }
+
+    // ---------------------------------------------------------------------
+    // Transisi status
+    // ---------------------------------------------------------------------
+
+    /**
+     * Apakah perpindahan ke status $target diizinkan dari status saat ini?
+     * Transisi ke status yang sama dianggap tidak valid.
+     */
+    public function canTransitionTo(string $target): bool
+    {
+        $allowed = self::TRANSITIONS[$this->status] ?? [];
+
+        return in_array($target, $allowed, true);
+    }
+
+    /**
+     * Ubah status bila transisinya sah. Menolak transisi tidak valid agar
+     * aturan ini tidak bergantung pada UI.
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function transitionTo(string $target): static
+    {
+        if (! in_array($target, self::STATUSES, true)) {
+            throw new \InvalidArgumentException("Status penerbangan '{$target}' tidak dikenal.");
+        }
+
+        if (! $this->canTransitionTo($target)) {
+            throw new \InvalidArgumentException(
+                "Transisi status '{$this->status}' -> '{$target}' tidak diizinkan."
+            );
+        }
+
+        $this->update(['status' => $target]);
+
+        return $this;
+    }
+
+    /**
+     * Daftar status tujuan yang mungkin dari status saat ini.
+     *
+     * @return array<int,string>
+     */
+    public function allowedNextStatuses(): array
+    {
+        return self::TRANSITIONS[$this->status] ?? [];
+    }
+
+    // ---------------------------------------------------------------------
+    // Delay (ETD / ETA)
+    // ---------------------------------------------------------------------
+
+    /**
+     * Waktu keberangkatan efektif: ETD bila delay, selain itu jadwal asli.
+     * Perbandingan tetap memakai jam dinding lokal seperti departure_time.
+     */
+    public function effectiveDepartureTime(): ?\Carbon\Carbon
+    {
+        return $this->etd ?? $this->departure_time;
+    }
+
+    /**
+     * Waktu ketibaan efektif: ETA bila ada, selain itu jadwal asli.
+     */
+    public function effectiveArrivalTime(): ?\Carbon\Carbon
+    {
+        return $this->eta ?? $this->arrival_time;
+    }
+
+    /**
+     * Apakah penerbangan sedang delay (ETD berbeda dari jadwal asli).
+     */
+    public function isDelayed(): bool
+    {
+        return $this->etd !== null
+            && $this->departure_time !== null
+            && $this->etd->ne($this->departure_time);
+    }
+
+    /**
+     * Selisih delay dalam menit (positif = mundur).
+     */
+    public function delayMinutes(): int
+    {
+        if (! $this->isDelayed()) {
+            return 0;
+        }
+
+        return (int) $this->departure_time->diffInMinutes($this->etd, false);
+    }
+
+    /**
+     * Arti kode delay, atau null bila tidak ada/kode tidak dikenal.
+     */
+    public function delayReason(): ?string
+    {
+        if ($this->delay_code === null) {
+            return null;
+        }
+
+        return self::DELAY_CODES[$this->delay_code] ?? null;
     }
 }
