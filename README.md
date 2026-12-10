@@ -1,58 +1,185 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# ✈️ Jak Sabee.com
 
-## About Laravel
+**Sistem Pemesanan Tiket Pesawat Domestik Indonesia**
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/Dev-Supabase-3FCF8E?logo=supabase&logoColor=white)
+![MySQL](https://img.shields.io/badge/Demo-MySQL-4479A1?logo=mysql&logoColor=white)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+</div>
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Aplikasi web pemesanan tiket pesawat domestik dengan alur transaksi *end-to-end*: pencarian rute antar-38 provinsi, pemilihan kursi interaktif dengan *seat locking*, simulasi *payment gateway*, penerbitan E-Ticket, dan manajemen operasional maskapai.
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```mermaid
+flowchart LR
+    A[Cari penerbangan] --> B[Pilih kursi<br/>locked]
+    B --> C[Data penumpang]
+    C --> D[Simulasi pembayaran]
+    D --> E[E-Ticket terbit<br/>booked]
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## 📑 Daftar Isi
 
-## Contributing
+- [Tech Stack](#-tech-stack)
+- [Cakupan Sistem & Database](#-cakupan-sistem--database)
+- [Tim & Branch](#-tim--branch)
+- [Panduan Setup](#-panduan-setup)
+- [Aturan Kerja Tim](#-aturan-kerja-tim)
+- [Persiapan Demo](#-persiapan-demo)
+- [Akun Demo](#-akun-demo)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 🧰 Tech Stack
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Komponen | Teknologi |
+| :--- | :--- |
+| Framework | Laravel 13 (PHP 8.3+) |
+| Frontend | Laravel Blade, Tailwind CSS, Vite |
+| Database *development* (tim) | PostgreSQL via **Supabase** (Session Pooler) |
+| Database demo (presentasi) | MySQL via **Laragon** (lokal) |
 
-## Security Vulnerabilities
+## 📦 Cakupan Sistem & Database
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- **38 bandara utama** dari seluruh provinsi di Indonesia
+- **6 maskapai:** Garuda Indonesia, Batik Air, Lion Air, Citilink, Indonesia AirAsia, Super Air Jet
 
-## License
+### 8 Tabel Inti
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Tabel | Fungsi |
+| :--- | :--- |
+| `users` | Akun pengguna (`admin` & `customer`) |
+| `airports` | Master bandara: kode IATA, nama, kota, provinsi |
+| `airlines` | Master maskapai: kode IATA, nama, logo |
+| `flights` | Jadwal, rute asal/tujuan, waktu terbang, harga dasar, kapasitas kursi |
+| `flight_seats` | Inventaris kursi per penerbangan (`available`, `locked`, `booked`) |
+| `bookings` | Transaksi, kode *booking* (PNR), total tagihan, batas waktu bayar |
+| `passengers` | Identitas penumpang (NIK/Paspor, nama lengkap, nomor kursi) |
+| `payments` | Log pembayaran, metode, status transaksi, waktu pelunasan |
+
+## 👥 Tim & Branch
+
+| Anggota | Fokus Modul | Branch |
+| :--- | :--- | :--- |
+| **1 (Ketua)** | Core database, Models, Seeders, Auth, Middleware, integrasi repo | `main` |
+| **2** | Admin Panel: dashboard statistik, CRUD bandara/maskapai/jadwal, *auto-generate* kursi, monitoring transaksi | `feat/admin-panel` |
+| **3** | Beranda, pencarian jadwal, filter rute | `feat/flight-search` |
+| **4** | Form penumpang, denah kursi interaktif, *seat locking* | `feat/booking-seat` |
+| **5** | Simulasi pembayaran (Fake Midtrans Snap), E-Ticket, riwayat pesanan | `feat/payment-eticket` |
+
+> [!IMPORTANT]
+> Anggota 2–5 bekerja di *branch* masing-masing, lalu membuat **Pull Request** ke `main` setelah fitur selesai diuji.
+
+---
+
+## 🚀 Panduan Setup
+
+Panduan untuk **Windows + Laragon**.
+
+### 1. Aktifkan Ekstensi PostgreSQL (wajib)
+
+1. Buka **Laragon** → **Menu** (ikon gerigi) → **PHP** → **Extensions**.
+2. Centang **`pdo_pgsql`** dan **`pgsql`**.
+3. Klik **Stop**, lalu **Start All**.
+4. Pastikan ekstensi terbaca:
+
+   ```powershell
+   php -m | Select-String pgsql
+   ```
+
+### 2. Clone & Install Dependensi
+
+Jalankan di terminal Laragon (`C:\Laragon\www`):
+
+```powershell
+git clone https://github.com/masrulhadi/jak-sabee.git
+cd jak-sabee
+composer install
+npm install
+npm run build
+```
+
+### 3. Konfigurasi `.env`
+
+```powershell
+copy .env.example .env
+php artisan key:generate
+```
+
+Isi `DB_PASSWORD` dengan kredensial Supabase yang dibagikan di grup tim:
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=aws-1-ap-southeast-1.pooler.supabase.com
+DB_PORT=5432
+DB_DATABASE=postgres
+DB_USERNAME=postgres.gfjnsuigewopqhurcxho
+DB_PASSWORD='PASSWORD_SUPABASE_TIM'
+```
+
+> [!WARNING]
+> Jangan pernah meng-*commit* file `.env` atau password asli ke repository.
+
+### 4. Masuk ke Branch & Jalankan Aplikasi
+
+```powershell
+git checkout -b nama-branch-kamu
+php artisan serve
+```
+
+Buka <http://127.0.0.1:8000>. Saat mengubah tampilan, jalankan `npm run dev` di terminal terpisah.
+
+---
+
+## 🚧 Aturan Kerja Tim
+
+> [!CAUTION]
+> **Dilarang** menjalankan `php artisan migrate:fresh`, `migrate:refresh`, `migrate:reset`, atau `db:wipe` saat terhubung ke Supabase. Database dipakai bersama, sehingga data anggota lain akan terhapus.
+
+1. **Gunakan Eloquent / Query Builder standar.** Hindari sintaks khusus satu database seperti `ILIKE` (PostgreSQL), `DATE_FORMAT()`, atau `IFNULL()` (MySQL) agar kode tetap berjalan saat demo.
+2. **Perbarui kode secara rutin.** Jalankan `git pull origin main` sebelum mulai ngoding.
+
+---
+
+## 🎯 Persiapan Demo
+
+Sebelum presentasi, pindahkan koneksi laptop presenter ke **MySQL Laragon** agar aplikasi bisa berjalan secara *offline*.
+
+1. Nyalakan **MySQL** di Laragon, lalu buat database kosong **`jak_sabee`** (via HeidiSQL / phpMyAdmin).
+2. Di file `.env`, komentari blok Supabase dan aktifkan konfigurasi MySQL:
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=jak_sabee
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+3. Bersihkan cache konfigurasi dan **pastikan koneksi sudah MySQL**:
+
+   ```powershell
+   php artisan config:clear
+   php artisan db:show
+   ```
+
+4. Setelah yakin, bangun tabel dan isi data demo:
+
+   ```powershell
+   php artisan migrate:fresh --seed
+   ```
+
+## 🔑 Akun Demo
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@jaksabee.com` | `password` |
+| **Customer** | `user@jaksabee.com` | `password` |
+
+> Akun ini dibuat oleh *seeder* dan hanya untuk keperluan *development* serta demo.
