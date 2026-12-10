@@ -8,8 +8,7 @@
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/Dev-Supabase-3FCF8E?logo=supabase&logoColor=white)
-![MySQL](https://img.shields.io/badge/Demo-MySQL-4479A1?logo=mysql&logoColor=white)
+![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1?logo=mysql&logoColor=white)
 
 </div>
 
@@ -41,8 +40,7 @@ flowchart LR
 | :--- | :--- |
 | Framework | Laravel 13 (PHP 8.3+) |
 | Frontend | Laravel Blade, Tailwind CSS, Vite |
-| Database *development* (tim) | PostgreSQL via **Supabase** (Session Pooler) |
-| Database demo (presentasi) | MySQL via **Laragon** (lokal) |
+| Database | MySQL 8 via **Laragon** (lokal) |
 
 ## 📦 Cakupan Sistem & Database
 
@@ -81,15 +79,13 @@ flowchart LR
 
 Panduan untuk **Windows + Laragon**.
 
-### 1. Aktifkan Ekstensi PostgreSQL (wajib)
+### 1. Nyalakan MySQL (wajib)
 
-1. Buka **Laragon** → **Menu** (ikon gerigi) → **PHP** → **Extensions**.
-2. Centang **`pdo_pgsql`** dan **`pgsql`**.
-3. Klik **Stop**, lalu **Start All**.
-4. Pastikan ekstensi terbaca:
+1. Buka **Laragon**, klik **Start All** sehingga MySQL berjalan.
+2. Pastikan ekstensi `pdo_mysql` aktif (bawaan Laragon):
 
    ```powershell
-   php -m | Select-String pgsql
+   php -m | Select-String pdo_mysql
    ```
 
 ### 2. Clone & Install Dependensi
@@ -104,23 +100,28 @@ npm install
 npm run build
 ```
 
-### 3. Konfigurasi `.env`
+### 3. Buat Database & Konfigurasi `.env`
+
+Buat database kosong bernama **`jak_sabee`** (via HeidiSQL / phpMyAdmin), lalu:
 
 ```powershell
 copy .env.example .env
 php artisan key:generate
 ```
 
-Isi `DB_PASSWORD` dengan kredensial Supabase yang dibagikan di grup tim:
+Konfigurasi database default sudah menggunakan MySQL lokal:
 
 ```env
-DB_CONNECTION=pgsql
-DB_HOST=aws-1-ap-southeast-1.pooler.supabase.com
-DB_PORT=5432
-DB_DATABASE=postgres
-DB_USERNAME=postgres.gfjnsuigewopqhurcxho
-DB_PASSWORD='PASSWORD_SUPABASE_TIM'
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=jak_sabee
+DB_USERNAME=root
+DB_PASSWORD=
 ```
+
+> [!NOTE]
+> Karena database lokal hanya dipakai di komputer masing-masing, `migrate:fresh --seed` **aman** dijalankan untuk membangun ulang seluruh tabel dan data demo.
 
 > [!WARNING]
 > Jangan pernah meng-*commit* file `.env` atau password asli ke repository.
@@ -139,41 +140,38 @@ Buka <http://127.0.0.1:8000>. Saat mengubah tampilan, jalankan `npm run dev` di 
 ## 🚧 Aturan Kerja Tim
 
 > [!CAUTION]
-> **Dilarang** menjalankan `php artisan migrate:fresh`, `migrate:refresh`, `migrate:reset`, atau `db:wipe` saat terhubung ke Supabase. Database dipakai bersama, sehingga data anggota lain akan terhapus.
+> `migrate:fresh` / `db:wipe` **hanya** boleh dijalankan pada database lokal masing-masing. Jangan pernah menjalankannya pada database bersama (mis. Supabase) karena seluruh data anggota lain akan terhapus.
 
-1. **Gunakan Eloquent / Query Builder standar.** Hindari sintaks khusus satu database seperti `ILIKE` (PostgreSQL), `DATE_FORMAT()`, atau `IFNULL()` (MySQL) agar kode tetap berjalan saat demo.
+1. **Gunakan Eloquent / Query Builder standar.** Hindari sintaks khusus satu database seperti `ILIKE` (PostgreSQL), `DATE_FORMAT()`, atau `IFNULL()` (MySQL) agar kode tetap portabel.
 2. **Perbarui kode secara rutin.** Jalankan `git pull origin main` sebelum mulai ngoding.
 
 ---
 
 ## 🎯 Persiapan Demo
 
-Sebelum presentasi, pindahkan koneksi laptop presenter ke **MySQL Laragon** agar aplikasi bisa berjalan secara *offline*.
+Seluruh tim sudah menggunakan **MySQL lokal**, sehingga demo dapat berjalan *offline* tanpa internet. Cukup:
 
-1. Nyalakan **MySQL** di Laragon, lalu buat database kosong **`jak_sabee`** (via HeidiSQL / phpMyAdmin).
-2. Di file `.env`, komentari blok Supabase dan aktifkan konfigurasi MySQL:
-
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=jak_sabee
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
-
-3. Bersihkan cache konfigurasi dan **pastikan koneksi sudah MySQL**:
+1. Nyalakan **MySQL** di Laragon.
+2. Pastikan `.env` mengarah ke MySQL seperti pada langkah setup.
+3. Cek koneksi, lalu bangun ulang data demo:
 
    ```powershell
    php artisan config:clear
    php artisan db:show
-   ```
-
-4. Setelah yakin, bangun tabel dan isi data demo:
-
-   ```powershell
    php artisan migrate:fresh --seed
    ```
+
+### Memindahkan Data Antar Database
+
+Bila perlu menyalin data ke database lain (mis. dari Supabase ke MySQL), gunakan dua perintah bawaan aplikasi:
+
+```powershell
+# Di database sumber: ekspor semua tabel ke JSON
+php artisan app:export-data storage/app/backup/data.json
+
+# Di database tujuan: impor (setelah migrate)
+php artisan app:import-data storage/app/backup/data.json
+```
 
 ## 🔑 Akun Demo
 
