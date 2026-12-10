@@ -1,6 +1,6 @@
 # Dokumentasi Perencanaan Proyek: Jak Sabee.com
 
-**Sistem Pemesanan Tiket Pesawat Domestik & Jadwal Keberangkatan Berbasis Web (Laravel)**
+## Sistem Pemesanan Tiket Pesawat Domestik & Jadwal Keberangkatan Berbasis Web (Laravel)
 
 Dokumen ini merupakan rancangan final yang menggabungkan konsep antarmuka modern (**Tema Desain 1: FlyHigh**) dengan arsitektur backend tangguh (**PRD Jak Sabee.com**) menggunakan **Laravel**, **Laragon**, **MySQL**, **Tailwind CSS**, dan **Alpine.js** di **VS Code**.
 

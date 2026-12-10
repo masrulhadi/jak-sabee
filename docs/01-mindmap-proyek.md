@@ -1,6 +1,6 @@
 # Mind Map Pengerjaan Proyek — Jak Sabee.com
 
-**Sistem Pemesanan Tiket Pesawat Domestik & Jadwal Keberangkatan Berbasis Web**
+## Sistem Pemesanan Tiket Pesawat Domestik & Jadwal Keberangkatan Berbasis Web
 
 Struktur proyek ditingkatkan dari CRUD dasar menjadi sistem pemesanan tiket domestik end-to-end yang mencakup cakupan bandara domestik dan simulator pembayaran mandiri.
 
