@@ -8,7 +8,7 @@ Dokumen ini merupakan rancangan final yang menggabungkan konsep antarmuka modern
 
 Struktur proyek ditingkatkan dari sekadar CRUD dasar menjadi sistem pemesanan tiket domestik *end-to-end* yang mencakup 38 provinsi dan simulator pembayaran mandiri:
 
-```
+```text
 MIND MAP: PROJECT LARAVEL - JAK SABEE.COM (TIKET PESAWAT DOMESTIK)
 ├── 1. PERSIAPAN & SETUP
 │   ├── Instalasi Laravel & Laravel Breeze (Blade + Tailwind + Alpine.js)
@@ -66,7 +66,7 @@ Seluruh temuan teknis baru telah dibagi rata ke dalam komposisi tim **2 Frontend
 
 ### A. Relasi 7 Tabel Utama
 
-```
+```text
 +---------------+       +------------------+       +---------------+
 |    users      |       |     bookings     |       |   payments    |
 +---------------+       +------------------+       +---------------+
@@ -156,7 +156,7 @@ Mempertahankan visual modern **Desain 1 (FlyHigh)** yang disesuaikan dengan kebu
 
 ### A. Beranda & Pencarian Domestik (`/`)
 
-```
+```text
 +-----------------------------------------------------------------------+
 | [Logo Jak Sabee.com]      Beranda   Jadwal   Pesanan Saya   [Sign In] |
 +-----------------------------------------------------------------------+
@@ -178,7 +178,7 @@ Mempertahankan visual modern **Desain 1 (FlyHigh)** yang disesuaikan dengan kebu
 
 ### B. Form Penumpang & Denah Kursi (`/booking/create`)
 
-```
+```text
 +---------------------------------------------------+-------------------+
 | 1. PILIH KURSI KABIN (Pilih sesuai jml tiket)     | RINGKASAN PESANAN |
 | [ ] Tersedia   [X] Terisi/Terkunci   [*] Pilihan  |                   |
@@ -197,7 +197,7 @@ Mempertahankan visual modern **Desain 1 (FlyHigh)** yang disesuaikan dengan kebu
 
 ### C. Fake Midtrans Snap & Simulator (`/payment/instruction/{token}`)
 
-```
+```text
 +-----------------------------------------------------------------------+
 |  JAK SABEE.COM — MIDTRANS SNAP SIMULATOR      Sisa Waktu: 14:52       |
 +-----------------------------------------------------------------------+
@@ -216,7 +216,7 @@ Mempertahankan visual modern **Desain 1 (FlyHigh)** yang disesuaikan dengan kebu
 
 ### D. E-Ticket Digital Siap Cetak (`/booking/{id}/ticket`)
 
-```
+```text
 +---------------------------------------------------+-------------------+
 | JAK SABEE E-TICKET / BOARDING PASS [Status: PAID] | KODE BOOKING      |
 | Maskapai: Garuda Indonesia (GA-143)               | #JSB-8924AX       |
