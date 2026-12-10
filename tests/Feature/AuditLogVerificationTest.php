@@ -75,7 +75,7 @@ class AuditLogVerificationTest extends TestCase
 
         return collect(File::lines($this->auditPath()))
             ->filter()
-            ->map(fn ($l) => json_decode($l, true))
+            ->map(fn ($l) => json_decode((string) $l, true))
             ->filter()
             ->values()
             ->all();
