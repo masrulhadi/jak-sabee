@@ -28,9 +28,9 @@
                 <tr class="hover:bg-slate-50 transition-colors">
                     <td class="px-6 py-4 font-mono font-bold text-sky-600">{{ $flight->flight_number }}</td>
                     <td class="px-6 py-4">
-                        <span class="font-medium text-slate-900">{{ $flight->originAirport?->iata_code }}</span>
+                        <span class="font-medium text-slate-900">{{ $flight->originAirport?->code }}</span>
                         <span class="text-slate-400 mx-1">&rarr;</span>
-                        <span class="font-medium text-slate-900">{{ $flight->destinationAirport?->iata_code }}</span>
+                        <span class="font-medium text-slate-900">{{ $flight->destinationAirport?->code }}</span>
                         <span class="block text-xs text-slate-500">{{ $flight->airline?->name }}</span>
                     </td>
                     <td class="px-6 py-4 text-slate-600">{{ $flight->departure_time?->format('d M Y, H:i') }}</td>

@@ -9,6 +9,7 @@ use App\Models\Airport;
 use App\Models\Airline;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Validator;
 
 class FlightController extends Controller
 {
@@ -18,8 +19,10 @@ class FlightController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->get('search');
-            $query->where('flight_number', 'like', "%{$search}%")
-                  ->orWhere('status', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('flight_number', 'like', "%{$search}%")
+                    ->orWhere('status', 'like', "%{$search}%");
+            });
         }
 
         $flights = $query->latest()->paginate($request->get('per_page', 15));
@@ -46,10 +49,12 @@ class FlightController extends Controller
             'origin_airport_id' => ['required', 'exists:airports,id'],
             'destination_airport_id' => ['required', 'exists:airports,id', 'different:origin_airport_id'],
             'departure_time' => ['required', 'date'],
-            'arrival_time' => ['required', 'date', 'after:departure_time'],
+            'arrival_time' => ['required', 'date'],
             'price' => ['required', 'numeric', 'min:0'],
             'total_seats' => ['required', 'integer', 'min:1', 'max:60'],
         ]);
+
+        $this->validateArrivalAfterDeparture($request, $validated);
 
         DB::beginTransaction();
         try {
@@ -70,17 +75,22 @@ class FlightController extends Controller
             DB::commit();
 
             return redirect()->route('admin.flights.index')
-                ->with('success', 'Jadwal penerbangan dan kursi berhasil dibuat.');
+                ->with('success', 'Jadwal penerbangan berhasil ditambahkan.');
         } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Gagal membuat jadwal: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Gagal menyimpan jadwal: ' . $e->getMessage());
         }
     }
 
     public function show(Flight $flight)
     {
-        $flight->load(['airline', 'originAirport', 'destinationAirport']);
-        return view('admin.flights.show', compact('flight'));
+        $flight->load(['airline', 'originAirport', 'destinationAirport', 'seats.passenger']);
+
+        $seatMap = $flight->seats->groupBy(fn ($s) => $s->row())
+            ->sortKeys()
+            ->map(fn ($row) => $row->keyBy(fn ($s) => $s->column()));
+
+        return view('admin.flights.show', compact('flight', 'seatMap'));
     }
 
     public function edit(Flight $flight)
@@ -98,10 +108,14 @@ class FlightController extends Controller
             'origin_airport_id' => ['required', 'exists:airports,id'],
             'destination_airport_id' => ['required', 'exists:airports,id', 'different:origin_airport_id'],
             'departure_time' => ['required', 'date'],
-            'arrival_time' => ['required', 'date', 'after:departure_time'],
+            'arrival_time' => ['required', 'date'],
             'price' => ['required', 'numeric', 'min:0'],
             'total_seats' => ['required', 'integer', 'min:1', 'max:60'],
         ]);
+
+        $this->validateArrivalAfterDeparture($request, $validated);
+
+        $hasPaidBookings = $flight->bookings()->where('status', 'paid')->exists();
 
         DB::beginTransaction();
         try {
@@ -116,16 +130,20 @@ class FlightController extends Controller
                 'total_seats' => $validated['total_seats'],
             ]);
 
-            // Reset kursi hanya jika jumlah berubah atau kursi belum ada
-            if ($flight->seats()->count() !== (int) $validated['total_seats']) {
+            // Jangan pernah menghapus kursi yang sudah terjual/lunas.
+            if (! $hasPaidBookings && $flight->seats()->count() !== (int) $validated['total_seats']) {
                 $flight->seats()->delete();
                 $this->generateSeats($flight, (int) $validated['total_seats']);
             }
 
             DB::commit();
 
-            return redirect()->route('admin.flights.index')
-                ->with('success', 'Jadwal penerbangan berhasil diperbarui.');
+            $message = 'Jadwal penerbangan berhasil diperbarui.';
+            if ($hasPaidBookings) {
+                $message .= ' Jumlah kursi tidak diubah karena sudah ada tiket terjual.';
+            }
+
+            return redirect()->route('admin.flights.index')->with('success', $message);
         } catch (\Throwable $e) {
             DB::rollBack();
             return back()->withInput()->with('error', 'Gagal memperbarui jadwal: ' . $e->getMessage());
@@ -134,60 +152,92 @@ class FlightController extends Controller
 
     public function destroy(Flight $flight)
     {
-        if ($flight->bookings()->exists()) {
-            return back()->with('error', 'Tidak dapat menghapus jadwal yang sudah memiliki booking.');
+        if ($flight->bookings()->where('status', 'paid')->exists()) {
+            return back()->with('error', 'Penerbangan tidak bisa dihapus karena sudah memiliki tiket terjual.');
         }
 
-        $flight->delete();
+        DB::beginTransaction();
+        try {
+            $flight->seats()->delete();
+            $flight->delete();
+            DB::commit();
 
-        return redirect()->route('admin.flights.index')
-            ->with('success', 'Jadwal penerbangan berhasil dihapus.');
+            return redirect()->route('admin.flights.index')
+                ->with('success', 'Jadwal penerbangan dihapus.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->with('error', 'Gagal menghapus jadwal: ' . $e->getMessage());
+        }
     }
 
+    /**
+     * Manifest penumpang: daftar penumpang per kursi untuk penerbangan ini.
+     */
     public function manifest(Flight $flight)
     {
         $flight->load(['airline', 'originAirport', 'destinationAirport']);
 
-        $seats = $flight->seats()
-            ->with('passenger')
-            ->orderBy('id')
-            ->get()
-            ->map(fn ($seat) => [
-                'seat_number' => $seat->seat_number,
-                'seat_class' => $seat->seat_class,
-                'status' => $seat->status,
-                'passenger_name' => $seat->passenger?->full_name,
-                'nik' => $seat->passenger?->nik,
-            ]);
+        $passengers = $flight->bookings()
+            ->with(['user', 'passengers.flightSeat', 'payment'])
+            ->orderBy('created_at')
+            ->get();
 
-        return view('admin.flights.manifest', compact('flight', 'seats'));
+        return view('admin.flights.manifest', compact('flight', 'passengers'));
     }
 
     /**
-     * Generate kursi 1A–10F sesuai kapasitas (maks 60).
+     * Validasi arrival secara NYATA (menggunakan zona bandara), bukan
+     * perbandingan string. Penerbangan lintas zona/tengah malam tetap valid.
      */
-    private function generateSeats(Flight $flight, int $totalSeats): void
+    private function validateArrivalAfterDeparture(Request $request, array $validated): void
     {
+        $origin = Airport::find($validated['origin_airport_id']);
+        $destination = Airport::find($validated['destination_airport_id']);
+
+        if (! $origin || ! $destination) {
+            return;
+        }
+
+        $depUtc = \Carbon\Carbon::parse($validated['departure_time'], $origin->zone())->setTimezone('UTC');
+        $arrUtc = \Carbon\Carbon::parse($validated['arrival_time'], $destination->zone())->setTimezone('UTC');
+
+        if ($arrUtc->lessThanOrEqualTo($depUtc)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'arrival_time' => 'Waktu tiba harus setelah waktu berangkat (memperhitungkan zona waktu bandara).',
+            ]);
+        }
+    }
+
+    /**
+     * Buat kursi otomatis sejumlah $total (maks 60, format 1A..10F).
+     */
+    private function generateSeats(Flight $flight, int $total): void
+    {
+        $total = max(1, min(60, $total));
         $columns = ['A', 'B', 'C', 'D', 'E', 'F'];
         $now = now();
-        $seats = [];
 
+        $candidates = [];
         for ($row = 1; $row <= 10; $row++) {
             foreach ($columns as $col) {
-                $seats[] = [
-                    'flight_id' => $flight->id,
-                    'seat_number' => $row . $col,
-                    'seat_class' => 'economy',
-                    'status' => 'available',
-                    'locked_until' => null,
-                    'locked_by' => null,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
+                $candidates[] = $row . $col;
             }
         }
 
-        $seats = array_slice($seats, 0, max(1, min(60, $totalSeats)));
+        $seats = [];
+        foreach (array_slice($candidates, 0, $total) as $ie) {
+            $seats[] = [
+                'flight_id' => $flight->id,
+                'seat_number' => $ie,
+                'seat_class' => 'economy',
+                'status' => FlightSeat::STATUS_AVAILABLE,
+                'locked_until' => null,
+                'locked_by' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
         FlightSeat::insert($seats);
     }
 }

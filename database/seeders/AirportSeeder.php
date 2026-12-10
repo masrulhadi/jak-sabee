@@ -267,10 +267,30 @@ class AirportSeeder extends Seeder
             ['code' => 'OKQ', 'name' => 'Bandara Okaba', 'city' => 'Merauke', 'province' => 'Papua Selatan'],
         ];
 
-        $records = array_map(fn ($item) => array_merge($item, [
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]), $airports);
+        // Provinsi → zona waktu. Indonesia hanya punya 3 zona resmi.
+        $witaProvinces = [
+            'Bali', 'Nusa Tenggara Barat', 'Nusa Tenggara Timur',
+            'Kalimantan Selatan', 'Kalimantan Timur', 'Kalimantan Utara',
+            'Sulawesi Utara', 'Gorontalo', 'Sulawesi Tengah', 'Sulawesi Barat',
+            'Sulawesi Selatan', 'Sulawesi Tenggara',
+        ];
+        $witProvinces = [
+            'Maluku', 'Maluku Utara',
+            'Papua', 'Papua Barat', 'Papua Barat Daya', 'Papua Tengah',
+            'Papua Pegunungan', 'Papua Selatan',
+        ];
+
+        $records = array_map(function ($item) use ($now, $witaProvinces, $witProvinces) {
+            $tz = in_array($item['province'], $witProvinces, true)
+                ? 'Asia/Jayapura'
+                : (in_array($item['province'], $witaProvinces, true) ? 'Asia/Makassar' : 'Asia/Jakarta');
+
+            return array_merge($item, [
+                'timezone' => $tz,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }, $airports);
 
         Airport::insert($records);
     }

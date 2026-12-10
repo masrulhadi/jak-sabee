@@ -39,7 +39,7 @@
                 <label class="block text-sm font-medium text-slate-700 mb-1">Bandara Asal</label>
                 <select name="origin_airport_id" class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600" required>
                     @foreach ($airports as $airport)
-                        <option value="{{ $airport->id }}" @selected(old('origin_airport_id', $flight->origin_airport_id) == $airport->id)>{{ $airport->iata_code }} - {{ $airport->city }}</option>
+                        <option value="{{ $airport->id }}" @selected(old('origin_airport_id', $flight->origin_airport_id) == $airport->id)>{{ $airport->code }} - {{ $airport->city }}</option>
                     @endforeach
                 </select>
             </div>
@@ -47,7 +47,7 @@
                 <label class="block text-sm font-medium text-slate-700 mb-1">Bandara Tujuan</label>
                 <select name="destination_airport_id" class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600" required>
                     @foreach ($airports as $airport)
-                        <option value="{{ $airport->id }}" @selected(old('destination_airport_id', $flight->destination_airport_id) == $airport->id)>{{ $airport->iata_code }} - {{ $airport->city }}</option>
+                        <option value="{{ $airport->id }}" @selected(old('destination_airport_id', $flight->destination_airport_id) == $airport->id)>{{ $airport->code }} - {{ $airport->city }}</option>
                     @endforeach
                 </select>
             </div>

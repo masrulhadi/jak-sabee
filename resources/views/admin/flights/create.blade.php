@@ -40,7 +40,7 @@
                 <select name="origin_airport_id" class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600" required>
                     <option value="">-- Pilih Asal --</option>
                     @foreach ($airports as $airport)
-                        <option value="{{ $airport->id }}" @selected(old('origin_airport_id') == $airport->id)>{{ $airport->iata_code }} - {{ $airport->city }}</option>
+                        <option value="{{ $airport->id }}" @selected(old('origin_airport_id') == $airport->id)>{{ $airport->code }} - {{ $airport->city }}</option>
                     @endforeach
                 </select>
             </div>
@@ -49,7 +49,7 @@
                 <select name="destination_airport_id" class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600" required>
                     <option value="">-- Pilih Tujuan --</option>
                     @foreach ($airports as $airport)
-                        <option value="{{ $airport->id }}" @selected(old('destination_airport_id') == $airport->id)>{{ $airport->iata_code }} - {{ $airport->city }}</option>
+                        <option value="{{ $airport->id }}" @selected(old('destination_airport_id') == $airport->id)>{{ $airport->code }} - {{ $airport->city }}</option>
                     @endforeach
                 </select>
             </div>
