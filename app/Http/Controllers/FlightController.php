@@ -42,6 +42,12 @@ class FlightController extends Controller
      */
     public function search(Request $request)
     {
+        // Tanpa parameter pencarian (mis. klik menu "Jadwal"), kembali ke
+        // beranda form alih-alih gagal validasi → redirect-loop.
+        if (! $request->filled(['origin', 'destination', 'date'])) {
+            return redirect()->route('flights.index');
+        }
+
         $data = $request->validate([
             'origin' => ['required', 'integer', 'exists:airports,id'],
             'destination' => ['required', 'integer', 'exists:airports,id', 'different:origin'],

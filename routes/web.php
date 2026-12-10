@@ -12,10 +12,19 @@ use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Support\Facades\Route;
 
 // ===== Publik =====
-Route::get('/', [FlightController::class, 'index'])->name('flights.index');
+// Landing page (hero + penjelasan produk + CTA). User yang sudah login
+// langsung diarahkan ke beranda pencarian.
+Route::get('/', function () {
+    return auth()->check()
+        ? redirect()->route('flights.index')
+        : view('welcome');
+})->name('landing');
+
+// Beranda: pencarian penerbangan (one-way domestik).
+Route::get('/beranda', [FlightController::class, 'index'])->name('flights.index');
 Route::get('/flights', [FlightController::class, 'search'])->name('flights.search');
 
-// Redirect login sukses ke beranda pencarian tiket (tanpa onboarding Breeze).
+// Redirect login/register sukses ke beranda pencarian tiket.
 Route::get('/dashboard', function () {
     return redirect()->route('flights.index');
 })->middleware(['auth', 'verified'])->name('dashboard');
