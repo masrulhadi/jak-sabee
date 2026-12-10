@@ -1,6 +1,8 @@
 # Wireframe — Fake Midtrans Snap & Simulator Pembayaran
 
-**Rute instruksi pembayaran:** `/payment/instruction/{token}`
+**Rute instruksi pembayaran:** `/payment/{booking}/instruction`
+
+> Rancangan lama menyebut `/payment/instruction/{token}`; implementasi memakai ID booking, bukan token.
 
 ```text
 +-----------------------------------------------------------------------+
@@ -30,7 +32,7 @@ Metode yang dicantumkan dalam rancangan:
 
 | Aksi simulator | Hasil yang diharapkan |
 |---|---|
-| Simulasi Bayar Sukses | `bookings.status = paid` dan `payments.trans_status = settlement`. |
-| Simulasi Gagal / Timer Habis | `bookings.status = expired` dan `payments.trans_status = expire`; kursi dilepas kembali. |
+| Simulasi Bayar Sukses | `bookings.status = paid` dan `payments.status = settlement`. |
+| Simulasi Gagal / Timer Habis | `bookings.status = expired` dan `payments.status = expire`; kursi dilepas kembali. |
 
 > Simulator ini dirancang khusus untuk testing dan demo lokal. Tampilan/nomor VA atau QRIS simulasi bukan bukti transaksi pembayaran sungguhan.

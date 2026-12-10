@@ -1,6 +1,8 @@
 # Wireframe — Form Penumpang & Denah Kursi
 
-**Rute:** `/booking/create`
+**Rute:** `/booking/{flight}`
+
+> Rancangan lama menyebut `/booking/create`; implementasi memakai `/booking/{flight}`.
 
 ```text
 +---------------------------------------------------+-------------------+

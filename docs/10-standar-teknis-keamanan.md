@@ -46,10 +46,15 @@ now()->greaterThan($booking->expires_at)
 Jika booking masih `pending` dan sudah melewati batas waktu:
 
 1. Ubah status booking menjadi `expired`.
-2. Ubah status transaksi pembayaran menjadi `expire` sesuai siklus status.
-3. Lepaskan kursi dengan mengatur `is_available = true`.
+2. Ubah status pembayaran menjadi `expire` sesuai siklus status.
+3. Lepaskan kursi dengan mengatur `flight_seats.status = 'available'`.
 
 Rancangan menggunakan pemeriksaan saat halaman diakses sehingga tidak memerlukan Cron Job di Laragon.
+
+> [!NOTE]
+> Implementasi sudah memenuhi ketiga standar di atas. Nama kolom nyata berbeda dari rancangan
+> (`status`, bukan `is_available`/`trans_status`). Selain lazy check per booking, ada juga
+> `sweepStaleLocks()` yang melepas kursi yang kuncinya habis tanpa membuka halamannya.
 
 ## Parameter yang perlu diuji QA
 

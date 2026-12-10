@@ -64,80 +64,100 @@ Seluruh temuan teknis baru telah dibagi rata ke dalam komposisi tim **2 Frontend
 
 ## 3. Arsitektur Database & Siklus Status (Upgraded)
 
-### A. Relasi 7 Tabel Utama
+> [!IMPORTANT]
+> **Diperbarui 11 Desember 2026.** Implementasi memakai **delapan tabel** dan nama
+> kolom yang berbeda dari rancangan awal (mis. `airports.code` bukan `iata_code`,
+> `flights.price` bukan `base_price`, `flight_seats.status` bukan `is_available`).
+> Lihat `03-arsitektur-database.md` bagian C untuk daftar lengkapnya.
+> **Kode adalah sumber kebenaran.**
+
+### A. Relasi 8 Tabel Utama
 
 ```text
-+---------------+       +------------------+       +---------------+
-|    users      |       |     bookings     |       |   payments    |
-+---------------+       +------------------+       +---------------+
-| id (PK)       |1-----*| id (PK)          |1-----1| id (PK)       |
-| name          |       | user_id (FK)     |       | booking_id(FK)|
-| email         |       | flight_id (FK)   |       | order_id      |
-| password      |       | booking_code     |       | snap_token    |
-| role          |       | total_price      |       | payment_type  |
-+---------------+       | status           |       | bank / va_num |
-                        | expires_at       |       | trans_status  |
-                        +------------------+       | paid_at       |
-                          |              |         +---------------+
++---------------+       +------------------+       +------------------+
+|    users      |       |     bookings     |       |    payments      |
++---------------+       +------------------+       +------------------+
+| id (PK)       |1-----*| id (PK)          |1-----1| id (PK)          |
+| name          |       | user_id (FK)     |       | booking_id (FK)  |
+| email         |       | flight_id (FK)   |       | transaction_id   |
+| password      |       | booking_code     |       | payment_method   |
+| role          |       | total_passengers |       | amount           |
+| phone         |       | total_price      |       | status           |
++---------------+       | status           |       | snap_token       |
+                        | expires_at       |       | paid_at          |
+                        +------------------+       +------------------+
+                          |              |
                           |1             |1
                           v *            v *
-+---------------+       +------------------+       +---------------+
-|    flights    |       |    passengers    |       | flight_seats  |
-+---------------+       +------------------+       +---------------+
-| id (PK)       |1-----*| id (PK)          |*-----1| id (PK)       |
-| airline_id(FK)|       | booking_id (FK)  |       | flight_id (FK)|
-| flight_number |       | flight_seat_id   |       | seat_number   |
-| origin_id (FK)|       | full_name        |       | class         |
-| dest_id (FK)  |       | id_number (NIK)  |       | is_available  |
-| departure_time|       +------------------+       | locked_until  |
-| arrival_time  |                                  +---------------+
-| base_price    |       +------------------+       +---------------+
-| status        |       |     airlines     |       |   airports    |
-+---------------+       +------------------+       +---------------+
-  |           |         | id (PK)          |       | id (PK)       |
-  |           +-------->| code (GA, JT...) |       | iata_code     |
-  |                     | name             |       | name          |
-  +-------------------->+------------------+       | city          |
-   (origin & destination)                          | province      |
-                                                   +---------------+
++---------------+       +------------------+       +------------------+
+|    flights    |       |    passengers    |       |  flight_seats    |
++---------------+       +------------------+       +------------------+
+| id (PK)       |1-----*| id (PK)          |*-----1| id (PK)          |
+| flight_number |       | booking_id (FK)  |       | flight_id (FK)   |
+| airline_id(FK)|       | flight_seat_id   |       | seat_number      |
+| origin_       |       | title            |       | seat_class       |
+|  airport_id   |       | full_name        |       | status           |
+| destination_  |       | nik              |       | locked_until     |
+|  airport_id   |       | seat_number      |       | locked_by (FK)   |
+| departure_time|       +------------------+       +------------------+
+| arrival_time  |
+| etd, eta      |       +------------------+       +------------------+
+| delay_code    |       |    airlines      |       |    airports      |
+| price         |       +------------------+       +------------------+
+| total_seats   |       | id (PK)          |       | id (PK)          |
+| status        |       | code (GA, JT..)  |       | code (IATA)      |
++---------------+       | name             |       | name             |
+  |           |         | logo             |       | city             |
+  |           +-------->+------------------+       | province         |
+  |                                                | timezone         |
+  +----------------------------------------------->+------------------+
+     (origin_airport_id & destination_airport_id)
 ```
 
 ### B. Siklus Status Transaksi & Kunci Kursi
 
-| Tahap Transaksi | `bookings.status` | `payments.trans_status` | `flight_seats.is_available` |
+| Tahap Transaksi | `bookings.status` | `payments.status` | `flight_seats.status` |
 | :--- | :--- | :--- | :--- |
-| **Sebelum Checkout** | — | — | `true` (Tersedia) |
-| **Checkout Berhasil** | `pending` | `pending` | `false` (Terkunci 15 menit via `expires_at`) |
-| **Simulator: Bayar Sukses** | `paid` | `settlement` | `false` (Terjual permanen) |
-| **Simulator: Gagal / Waktu Habis** | `expired` | `expire` | `true` (Dilepas kembali secara otomatis) |
+| **Sebelum Checkout** | — | — | `available` (Tersedia) |
+| **Checkout Berhasil** | `pending` | `pending` | `locked` (Terkunci 15 menit via `expires_at`) |
+| **Simulator: Bayar Sukses** | `paid` | `settlement` | `booked` (Terjual permanen) |
+| **Simulator: Gagal / Waktu Habis** | `expired` | `expire` | `available` (Dilepas kembali otomatis) |
+| **Dibatalkan Pemilik** | `cancelled` | `cancel` | `available` (Dilepas kembali) |
 
 ## 4. Workflow Sistem End-to-End
 
 ```text
-[ Beranda Jak Sabee.com (/) ]
-   │  Pilih Bandara Asal & Tujuan (38 Provinsi), Tanggal, Jumlah Penumpang (One-Way)
+[ Beranda Jak Sabee.com (/beranda) ]
+   │  Pilih Bandara Asal & Tujuan, Tanggal, Jumlah Penumpang (One-Way)
    ▼
 [ Hasil Pencarian (/flights) ] ──► Filter Harga Termurah / Jam Terawal
    │  Klik "Pilih Tiket" (Wajib Login Customer)
    ▼
-[ Form Penumpang & Pilih Kursi (/booking/create) ]
+[ Form Penumpang & Pilih Kursi (/booking/{flight}) ]
    │  Isi Nama & NIK KTP sesuai jumlah tiket + Pilih Kursi (1A–10F)
-   │  Klik "Lanjut Bayar" ──► Kunci Kursi 15 Menit + Generate Snap Token
+   │  Klik "Lanjut Bayar" ──► Kunci Kursi 15 Menit + Snap Token
    ▼
-[ Fake Midtrans Snap (/payment/snap/{token}) ]
+[ Halaman Pembayaran (/payment/{booking}) ]
    │  Pilih Metode: BCA VA / BNI VA / Mandiri VA / QRIS
    ▼
-[ Instruksi Pembayaran & Simulator (/payment/instruction/{token}) ]
+[ Instruksi Pembayaran & Simulator (/payment/{booking}/instruction) ]
    │  Tampil Nomor VA / QRIS + Countdown Timer 15 Menit
    │
-   ├──► [Klik "Simulasi Bayar Sukses"] ──► Status: PAID / SETTLEMENT
+   ├──► [POST /payment/{booking}/success] ──► Status: PAID / SETTLEMENT
    │                                           │
    │                                           ▼
-   │                                    [ E-Ticket Digital (/booking/{id}/ticket) ]
-   │                                    (Kode PNR JSB-XXXXXX, QR Code, Cetak PDF)
+   │                                    [ E-Ticket Digital (/booking/{booking}/ticket) ]
+   │                                    (Kode PNR JSB-XXXXXX, QR Code, Cetak)
    │
-   └──► [Klik "Simulasi Gagal" / Timer Habis] ──► Status: EXPIRED (Kursi dilepas kembali)
+   └──► [POST /payment/{booking}/failure] / Timer Habis ──► Status: EXPIRED
+        (Kursi dilepas kembali)
 ```
+
+> [!NOTE]
+> Rute di atas adalah **rute nyata** yang terdaftar di `routes/web.php`.
+> Rancangan lama memakai `/booking/create` dan `/payment/snap/{token}`; keduanya **tidak ada**
+> di implementasi. Semua halaman pembayaran memakai ID booking, bukan token.
+> Halaman `/` adalah landing page untuk tamu dan mengarahkan pengguna yang sudah login ke `/beranda`.
 
 ## 5. Spesifikasi Design Theme (Adaptasi Desain 1: FlyHigh)
 
@@ -176,7 +196,7 @@ Mempertahankan visual modern **Desain 1 (FlyHigh)** yang disesuaikan dengan kebu
 +-----------------------------------------------------------------------+
 ```
 
-### B. Form Penumpang & Denah Kursi (`/booking/create`)
+### B. Form Penumpang & Denah Kursi (`/booking/{flight}`)
 
 ```text
 +---------------------------------------------------+-------------------+
@@ -195,7 +215,7 @@ Mempertahankan visual modern **Desain 1 (FlyHigh)** yang disesuaikan dengan kebu
 +---------------------------------------------------+-------------------+
 ```
 
-### C. Fake Midtrans Snap & Simulator (`/payment/instruction/{token}`)
+### C. Fake Midtrans Snap & Simulator (`/payment/{booking}/instruction`)
 
 ```text
 +-----------------------------------------------------------------------+
@@ -233,4 +253,4 @@ Mempertahankan visual modern **Desain 1 (FlyHigh)** yang disesuaikan dengan kebu
 
 1. **Pencegahan Double Booking:** Checkout wajib dibungkus `DB::transaction()` dengan `FlightSeat::whereIn('id', $seatIds)->lockForUpdate()->get()`.
 2. **Validasi Kepemilikan:** Tambahkan `abort_if($booking->user_id !== auth()->id(), 403);` pada halaman pembayaran dan E-Ticket.
-3. **Lazy Check Kadaluarsa:** Setiap kali halaman instruksi pembayaran atau `/my-bookings` dibuka, sistem otomatis memeriksa `now()->greaterThan($booking->expires_at)` untuk mengubah status `pending` menjadi `expired` dan melepas kursi (`is_available = true`) tanpa perlu *Cron Job* di Laragon.
+3. **Lazy Check Kadaluarsa:** Setiap kali halaman instruksi pembayaran atau `/my-bookings` dibuka, sistem otomatis memeriksa `now()->greaterThan($booking->expires_at)` untuk mengubah status `pending` menjadi `expired` dan melepas kursi (`flight_seats.status = 'available'`) tanpa perlu *Cron Job* di Laragon.

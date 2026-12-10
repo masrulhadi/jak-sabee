@@ -1,30 +1,35 @@
 # Workflow Sistem End-to-End — Jak Sabee.com
 
 ```text
-[ Beranda Jak Sabee.com (/) ]
-   | Pilih Bandara Asal & Tujuan (38 Provinsi), Tanggal, Jumlah Penumpang (One-Way)
+[ Landing Page Jak Sabee.com (/) ] ──(sudah login)──► Beranda (/beranda)
+   | Pilih Bandara Asal & Tujuan, Tanggal, Jumlah Penumpang (One-Way)
    v
 [ Hasil Pencarian (/flights) ] ---> Filter Harga Termurah / Jam Terawal
    | Klik "Pilih Tiket" (Wajib Login Customer)
    v
-[ Form Penumpang & Pilih Kursi (/booking/create) ]
+[ Form Penumpang & Pilih Kursi (/booking/{flight}) ]
    | Isi Nama & NIK KTP sesuai jumlah tiket + Pilih Kursi (1A–10F)
-   | Klik "Lanjut Bayar" ---> Kunci Kursi 15 Menit + Generate Snap Token
+   | Klik "Lanjut Bayar" ---> Kunci Kursi 15 Menit + Snap Token
    v
-[ Fake Midtrans Snap (/payment/snap/{token}) ]
+[ Halaman Pembayaran (/payment/{booking}) ]
    | Pilih Metode: BCA VA / BNI VA / Mandiri VA / QRIS
    v
-[ Instruksi Pembayaran & Simulator (/payment/instruction/{token}) ]
+[ Instruksi Pembayaran & Simulator (/payment/{booking}/instruction) ]
    | Tampil Nomor VA / QRIS + Countdown Timer 15 Menit
    |
-   +--> [Klik "Simulasi Bayar Sukses"] ---> Status: PAID / SETTLEMENT
+   +--> [Simulasi Bayar Sukses] ---> Status: PAID / SETTLEMENT
    |                                           |
    |                                           v
-   |                                    [ E-Ticket Digital (/booking/{id}/ticket) ]
-   |                                    (Kode PNR JSB-XXXXXX, QR Code, Cetak PDF)
+   |                                    [ E-Ticket Digital (/booking/{booking}/ticket) ]
+   |                                    (Kode PNR JSB-XXXXXX, QR Code, Cetak)
    |
-   +--> [Klik "Simulasi Gagal" / Timer Habis] ---> Status: EXPIRED (Kursi dilepas kembali)
+   +--> [Simulasi Gagal / Timer Habis] ---> Status: EXPIRED (Kursi dilepas kembali)
 ```
+
+> [!NOTE]
+> Rute di atas adalah rute nyata. Rancangan lama menyebut `/booking/create` dan
+> `/payment/snap/{token}` — keduanya **tidak dipakai**. Halaman pembayaran memakai
+> ID booking, bukan token.
 
 ## Tahapan proses
 

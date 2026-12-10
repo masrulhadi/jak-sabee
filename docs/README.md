@@ -10,7 +10,7 @@ Dokumentasi ini merupakan pemisahan rancangan terbaru proyek Jak Sabee.com. Ranc
 |---|---|
 | `01-mindmap-proyek.md` | Ruang lingkup dan pilar utama proyek |
 | `02-pembagian-tugas-tim.md` | Pembagian peran lima anggota dan Git workflow |
-| `03-arsitektur-database.md` | Relasi tujuh tabel dan siklus status transaksi |
+| `03-arsitektur-database.md` | Relasi delapan tabel, nama kolom nyata, dan siklus status transaksi |
 | `04-workflow-end-to-end.md` | Alur pemesanan dari pencarian hingga pembayaran |
 | `05-design-theme.md` | Adaptasi tema FlyHigh untuk Jak Sabee.com |
 | `06-wireframe-beranda.md` | Wireframe halaman utama dan pencarian |
@@ -18,14 +18,15 @@ Dokumentasi ini merupakan pemisahan rancangan terbaru proyek Jak Sabee.com. Ranc
 | `08-wireframe-pembayaran.md` | Fake Midtrans Snap dan simulator pembayaran |
 | `09-wireframe-e-ticket.md` | E-Ticket / Boarding Pass |
 | `10-standar-teknis-keamanan.md` | Pencegahan double booking, kepemilikan, dan lazy expiry |
+| `11-status-proyek-dan-rencana-kerja.md` | **Status implementasi nyata vs rancangan, celah yang tersisa, dan tugas berikutnya** |
 
 ## Perubahan utama pada rancangan terbaru
 
 - Nama proyek dan produk diperbarui menjadi **Jak Sabee.com**.
 - Ruang lingkup difokuskan pada penerbangan domestik *one-way*.
-- Model data dikembangkan menjadi tujuh tabel utama.
+- Model data dikembangkan menjadi **delapan tabel utama** (`users`, `airports`, `airlines`, `flights`, `flight_seats`, `bookings`, `passengers`, `payments`).
 - Ditambahkan penguncian kursi selama 15 menit dan simulator pembayaran lokal.
-- Alur transaksi membedakan status `pending`, `paid`, dan `expired`.
+- Alur transaksi membedakan status `pending`, `paid`, `expired`, dan `cancelled`.
 - Ditambahkan standar teknis untuk mencegah double booking dan akses booking milik pengguna lain.
 
 ## Catatan penggunaan

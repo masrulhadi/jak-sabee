@@ -44,7 +44,7 @@ flowchart LR
 
 ## 📦 Cakupan Sistem & Database
 
-- **38 bandara utama** dari seluruh provinsi di Indonesia
+- **178 bandara** dari **38 provinsi** di Indonesia (semua provinsi terwakili)
 - **6 maskapai:** Garuda Indonesia, Batik Air, Lion Air, Citilink, Indonesia AirAsia, Super Air Jet
 
 ### 8 Tabel Inti
@@ -52,15 +52,20 @@ flowchart LR
 | Tabel | Fungsi |
 | :--- | :--- |
 | `users` | Akun pengguna (`admin` & `customer`) |
-| `airports` | Master bandara: kode IATA, nama, kota, provinsi |
+| `airports` | Master bandara: kode IATA (`code`), nama, kota, provinsi, zona waktu |
 | `airlines` | Master maskapai: kode IATA, nama, logo |
-| `flights` | Jadwal, rute asal/tujuan, waktu terbang, harga dasar, kapasitas kursi |
+| `flights` | Jadwal, rute asal/tujuan, waktu terbang, harga (`price`), kapasitas kursi, status + delay (ETD/ETA) |
 | `flight_seats` | Inventaris kursi per penerbangan (`available`, `locked`, `booked`) |
 | `bookings` | Transaksi, kode *booking* (PNR), total tagihan, batas waktu bayar |
-| `passengers` | Identitas penumpang (NIK/Paspor, nama lengkap, nomor kursi) |
+| `passengers` | Identitas penumpang (NIK, nama lengkap, nomor kursi) |
 | `payments` | Log pembayaran, metode, status transaksi, waktu pelunasan |
 
 ## 👥 Tim & Branch
+
+> [!IMPORTANT]
+> **Status per 11 Desember 2026:** seluruh modul inti **sudah diimplementasikan dan lolos 93 test**.
+> Pembagian di bawah adalah *kepemilikan area kode*, bukan pekerjaan yang harus dibangun dari nol.
+> Untuk tugas konkret yang masih tersisa, baca **`docs/11-status-proyek-dan-rencana-kerja.md`**.
 
 | Anggota | Fokus Modul | Branch |
 | :--- | :--- | :--- |
@@ -72,6 +77,7 @@ flowchart LR
 
 > [!IMPORTANT]
 > Anggota 2–5 bekerja di *branch* masing-masing, lalu membuat **Pull Request** ke `main` setelah fitur selesai diuji.
+> Jangan merge PR bila jumlah test turun di bawah 93.
 
 ---
 
@@ -144,6 +150,8 @@ Buka <http://127.0.0.1:8000>. Saat mengubah tampilan, jalankan `npm run dev` di 
 
 1. **Gunakan Eloquent / Query Builder standar.** Hindari sintaks khusus satu database seperti `ILIKE` (PostgreSQL), `DATE_FORMAT()`, atau `IFNULL()` (MySQL) agar kode tetap portabel.
 2. **Perbarui kode secara rutin.** Jalankan `git pull origin main` sebelum mulai ngoding.
+3. **Test wajib hijau sebelum merge.** Jalankan `vendor\bin\phpunit --colors=never` — saat ini **93 test**. Jangan merge PR yang menurunkan angka ini.
+4. **Migrasi harus aditif, bisa di-rollback, dan aman untuk data lama.**
 
 ---
 
