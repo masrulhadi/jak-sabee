@@ -9,13 +9,14 @@ use App\Http\Controllers\Admin\FlightController as AdminFlightController;
 use App\Http\Controllers\Admin\AirportController;
 use App\Http\Controllers\Admin\AirlineController;
 use App\Http\Middleware\AdminMiddleware;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // ===== Publik =====
 // Landing page (hero + penjelasan produk + CTA). User yang sudah login
 // langsung diarahkan ke beranda pencarian.
 Route::get('/', function () {
-    return auth()->check()
+    return Auth::check()
         ? redirect()->route('flights.index')
         : view('welcome');
 })->name('landing');

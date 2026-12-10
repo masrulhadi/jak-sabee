@@ -7,6 +7,7 @@ use App\Models\Flight;
 use App\Models\FlightSeat;
 use App\Services\BookingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class BookingController extends Controller
@@ -83,7 +84,7 @@ class BookingController extends Controller
         }
 
         try {
-            $booking = $this->bookings->checkout(auth()->user(), $flight, $data['seat_ids'], $data['passengers']);
+            $booking = $this->bookings->checkout(Auth::user(), $flight, $data['seat_ids'], $data['passengers']);
         } catch (\RuntimeException $e) {
             return back()->withErrors(['seat_ids' => $e->getMessage()])->withInput();
         }
@@ -98,7 +99,7 @@ class BookingController extends Controller
     public function index()
     {
         $bookings = Booking::with(['flight.airline', 'flight.originAirport', 'flight.destinationAirport', 'payment'])
-            ->where('user_id', auth()->id())
+            ->where('user_id', Auth::id())
             ->latest()
             ->paginate(10);
 
@@ -116,7 +117,7 @@ class BookingController extends Controller
      */
     public function ticket(Booking $booking)
     {
-        abort_unless($booking->isOwnedBy(auth()->user()), 403);
+        abort_unless($booking->isOwnedBy(Auth::user()), 403);
 
         $this->bookings->releaseIfExpired($booking);
 
@@ -140,7 +141,7 @@ class BookingController extends Controller
      */
     public function cancel(Booking $booking)
     {
-        abort_unless($booking->isOwnedBy(auth()->user()), 403);
+        abort_unless($booking->isOwnedBy(Auth::user()), 403);
 
         try {
             $this->bookings->cancelByOwner($booking);

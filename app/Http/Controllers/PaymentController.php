@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Payment;
 use App\Services\BookingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PaymentController extends Controller
 {
@@ -106,6 +107,6 @@ class PaymentController extends Controller
 
     private function guardOwner(Booking $booking): void
     {
-        abort_unless($booking->isOwnedBy(auth()->user()), 403);
+        abort_unless($booking->isOwnedBy(Auth::user()), 403);
     }
 }
