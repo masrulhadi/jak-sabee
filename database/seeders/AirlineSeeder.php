@@ -2,16 +2,24 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Airline;
 use Illuminate\Database\Seeder;
 
 class AirlineSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        //
+        $airlines = [
+            ['code' => 'GA', 'name' => 'Garuda Indonesia'],
+            ['code' => 'ID', 'name' => 'Batik Air'],
+            ['code' => 'JT', 'name' => 'Lion Air'],
+            ['code' => 'QG', 'name' => 'Citilink'],
+            ['code' => 'QZ', 'name' => 'Indonesia AirAsia'],
+            ['code' => 'IU', 'name' => 'Super Air Jet'],
+        ];
+
+        foreach ($airlines as $airline) {
+            Airline::create($airline);
+        }
     }
 }

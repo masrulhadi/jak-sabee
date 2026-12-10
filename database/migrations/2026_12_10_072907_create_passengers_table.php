@@ -6,20 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('passengers', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('booking_id')->constrained('bookings')->cascadeOnDelete();
+            $table->foreignId('flight_seat_id')->constrained('flight_seats')->restrictOnDelete();
+            $table->string('title', 10); // Tuan | Nyonya | Nona
+            $table->string('full_name');
+            $table->string('nik', 20);
+            $table->string('seat_number', 5);
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('passengers');

@@ -6,20 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('airports', function (Blueprint $table) {
             $table->id();
+            $table->string('code', 5)->unique(); // Contoh: BTJ, CGK, DPS
+            $table->string('name');
+            $table->string('city');
+            $table->string('province');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('airports');
