@@ -9,6 +9,7 @@
         <div><dt class="text-sm text-slate-500">Nama</dt><dd class="text-lg font-semibold text-slate-900">{{ $airport->name }}</dd></div>
         <div><dt class="text-sm text-slate-500">Kota</dt><dd class="text-slate-900">{{ $airport->city }}</dd></div>
         <div><dt class="text-sm text-slate-500">Provinsi</dt><dd class="text-slate-900">{{ $airport->province }}</dd></div>
+        <div><dt class="text-sm text-slate-500">Zona Waktu</dt><dd class="text-slate-900">{{ $airport->zoneLabel() }} <span class="text-xs text-slate-500">({{ $airport->zone() }})</span></dd></div>
     </dl>
     <div class="flex items-center space-x-3 mt-8">
         <a href="{{ route('admin.airports.edit', $airport->id) }}" class="px-5 py-2.5 bg-slate-950 text-white rounded-xl font-medium hover:bg-slate-800">Edit</a>
