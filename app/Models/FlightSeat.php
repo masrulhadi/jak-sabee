@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class FlightSeat extends Model
 {
@@ -28,8 +29,8 @@ class FlightSeat extends Model
         return $this->belongsTo(Flight::class);
     }
 
-    public function locker(): BelongsTo
+    public function passenger(): HasOne
     {
-        return $this->belongsTo(User::class, 'locked_by');
+        return $this->hasOne(Passenger::class);
     }
 }

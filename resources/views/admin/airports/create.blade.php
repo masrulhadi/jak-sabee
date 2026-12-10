@@ -1,0 +1,49 @@
+@extends('layouts.admin')
+
+@section('header', 'Tambah Bandara')
+
+@section('content')
+<div class="max-w-2xl bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+    <form action="{{ route('admin.airports.store') }}" method="POST" class="space-y-5">
+        @csrf
+
+        @if ($errors->any())
+            <div class="p-4 bg-rose-100 text-rose-700 rounded-xl text-sm">
+                <ul class="list-disc list-inside">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Kode IATA</label>
+            <input type="text" name="code" maxlength="3" value="{{ old('code') }}"
+                class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600 uppercase" placeholder="BTJ" required>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Bandara</label>
+            <input type="text" name="name" value="{{ old('name') }}"
+                class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600" placeholder="Bandara Internasional Sultan Iskandar Muda" required>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Kota</label>
+                <input type="text" name="city" value="{{ old('city') }}"
+                    class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600" placeholder="Banda Aceh" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Provinsi</label>
+                <input type="text" name="province" value="{{ old('province') }}"
+                    class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600" placeholder="Aceh" required>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3 pt-2">
+            <button type="submit" class="px-5 py-2.5 bg-slate-950 text-white rounded-xl font-medium hover:bg-slate-800 transition-colors">Simpan</button>
+            <a href="{{ route('admin.airports.index') }}" class="px-5 py-2.5 text-slate-600 rounded-xl hover:bg-slate-100 transition-colors">Batal</a>
+        </div>
+    </form>
+</div>
+@endsection

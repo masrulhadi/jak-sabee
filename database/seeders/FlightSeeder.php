@@ -15,6 +15,7 @@ class FlightSeeder extends Seeder
         $airports = Airport::pluck('id', 'code');
         $airlines = Airline::pluck('id', 'code');
 
+        // [no, maskapai, asal, tujuan, offset hari, jam berangkat, jam tiba, harga]
         $routes = [
             // Rute Aceh & Sumatera
             ['GA-143', 'GA', 'BTJ', 'CGK', 1, '08:30', '11:20', 1850000],
@@ -42,36 +43,47 @@ class FlightSeeder extends Seeder
         $now = now();
 
         foreach ($routes as [$flightNo, $airlineCode, $originCode, $destCode, $dayOffset, $depTime, $arrTime, $price]) {
+            // Lewati bila bandara/maskapai tidak tersedia
+            if (!isset($airports[$originCode], $airports[$destCode], $airlines[$airlineCode])) {
+                continue;
+            }
+
             [$depHour, $depMin] = explode(':', $depTime);
             [$arrHour, $arrMin] = explode(':', $arrTime);
 
-            $flight = Flight::create([
-                'flight_number' => $flightNo,
-                'airline_id' => $airlines[$airlineCode],
-                'origin_airport_id' => $airports[$originCode],
-                'destination_airport_id' => $airports[$destCode],
-                'departure_time' => now()->addDays($dayOffset)->setTime((int) $depHour, (int) $depMin),
-                'arrival_time' => now()->addDays($dayOffset)->setTime((int) $arrHour, (int) $arrMin),
-                'price' => $price,
-                'total_seats' => 60,
-                'status' => 'scheduled',
-            ]);
+            $flight = Flight::firstOrCreate(
+                ['flight_number' => $flightNo],
+                [
+                    'airline_id' => $airlines[$airlineCode],
+                    'origin_airport_id' => $airports[$originCode],
+                    'destination_airport_id' => $airports[$destCode],
+                    'departure_time' => now()->startOfDay()->addDays($dayOffset)->setTime((int) $depHour, (int) $depMin),
+                    'arrival_time' => now()->startOfDay()->addDays($dayOffset)->setTime((int) $arrHour, (int) $arrMin),
+                    'price' => $price,
+                    'total_seats' => 60,
+                    'status' => 'scheduled',
+                ]
+            );
 
-            $seats = [];
-            for ($row = 1; $row <= 10; $row++) {
-                foreach ($columns as $col) {
-                    $seats[] = [
-                        'flight_id' => $flight->id,
-                        'seat_number' => $row . $col,
-                        'seat_class' => 'economy',
-                        'status' => 'available',
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ];
+            // Generate 60 kursi (10 baris x 6 kolom) bila belum ada
+            if ($flight->seats()->count() === 0) {
+                $seats = [];
+                for ($row = 1; $row <= 10; $row++) {
+                    foreach ($columns as $col) {
+                        $seats[] = [
+                            'flight_id' => $flight->id,
+                            'seat_number' => $row . $col,
+                            'seat_class' => 'economy',
+                            'status' => 'available',
+                            'locked_until' => null,
+                            'locked_by' => null,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ];
+                    }
                 }
+                FlightSeat::insert($seats);
             }
-
-            FlightSeat::insert($seats);
         }
     }
 }
