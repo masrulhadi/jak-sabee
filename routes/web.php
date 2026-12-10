@@ -1,36 +1,53 @@
 <?php
 
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\FlightController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\FlightController;
+use App\Http\Controllers\Admin\FlightController as AdminFlightController;
 use App\Http\Controllers\Admin\AirportController;
 use App\Http\Controllers\Admin\AirlineController;
 use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// ===== Publik =====
+Route::get('/', [FlightController::class, 'index'])->name('flights.index');
+Route::get('/flights', [FlightController::class, 'search'])->name('flights.search');
 
+// Redirect login sukses ke beranda pencarian tiket (tanpa onboarding Breeze).
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return redirect()->route('flights.index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+// ===== Customer (wajib login) =====
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/booking/{flight}', [BookingController::class, 'create'])->name('bookings.create');
+    Route::post('/booking/{flight}', [BookingController::class, 'store'])->name('bookings.store');
+    Route::get('/my-bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/booking/{booking}/ticket', [BookingController::class, 'ticket'])->name('bookings.ticket');
+    Route::post('/booking/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+
+    Route::get('/payment/{booking}', [PaymentController::class, 'show'])->name('payments.show');
+    Route::post('/payment/{booking}/method', [PaymentController::class, 'method'])->name('payments.method');
+    Route::get('/payment/{booking}/instruction', [PaymentController::class, 'instruction'])->name('payments.instruction');
+    Route::post('/payment/{booking}/success', [PaymentController::class, 'success'])->name('payments.success');
+    Route::post('/payment/{booking}/failure', [PaymentController::class, 'failure'])->name('payments.failure');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Admin Routes (Protected by auth + AdminMiddleware)
+// ===== Admin =====
 Route::middleware(['auth', AdminMiddleware::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('airports', AirportController::class);
     Route::resource('airlines', AirlineController::class);
-    Route::resource('flights', FlightController::class);
+    Route::resource('flights', AdminFlightController::class);
 
-    Route::get('/flights/{flight}/manifest', [FlightController::class, 'manifest'])->name('flights.manifest');
+    Route::get('/flights/{flight}/manifest', [AdminFlightController::class, 'manifest'])->name('flights.manifest');
 });
 
 require __DIR__.'/auth.php';
