@@ -52,15 +52,25 @@ MIND MAP: PROJECT LARAVEL - JAK SABEE.COM (TIKET PESAWAT DOMESTIK)
 
 ## 2. Pembagian Tugas & Git Workflow (2 FE, 2 BE, 1 PPT)
 
-Seluruh temuan teknis baru telah dibagi rata ke dalam komposisi tim **2 Frontend**, **2 Backend**, dan **1 PPT/QA**:
+> [!IMPORTANT]
+> **Diperbarui 11 Desember 2026.** Seluruh modul inti sudah diimplementasikan dan lolos 93 test.
+> Tabel di bawah adalah **kepemilikan area kode**, bukan pekerjaan yang harus dibangun dari nol.
+>
+> **Tidak ada yang bekerja langsung di `main` — termasuk ketua.** Setiap pekerjaan memakai
+> branch baru dengan format `<tipe>/<deskripsi>` (contoh: `feat/qr-code-eticket`).
+> Aturan lengkap ada di `AGENTS.md` bagian 3.
 
-| Peran Tim | Penanggung Jawab | Branch GitHub | Fokus Pengerjaan & Deliverables |
+Komposisi tim terdiri dari **2 Frontend**, **2 Backend**, dan **1 PPT/QA**:
+
+| Peran Tim | Penanggung Jawab | Area Kode | Fokus Pengerjaan & Deliverables |
 | :--- | :--- | :--- | :--- |
-| **Frontend 1** (Public, Search & E-Ticket UI) | Anggota 1 | `feat/fe-public-eticket` | Membangun *Landing Page* **Jak Sabee.com** (adaptasi Desain 1: *Hero Banner* + *Floating Search Card* 38 bandara), halaman Hasil Pencarian + filter harga/jam, halaman Riwayat Pesanan (`/my-bookings`), dan *E-Ticket* siap cetak (`window.print()`). |
-| **Frontend 2** (Seat Picker, Snap UI & Admin UI) | Anggota 2 | `feat/fe-booking-admin` | Membangun halaman Form Penumpang dinamis (Nama & NIK sesuai jumlah tiket) + Denah Kursi kabin interaktif (`1A–10F`), antarmuka *Fake Midtrans Snap* & halaman Instruksi VA/QRIS (*countdown timer*), serta layout Admin Panel. |
-| **Backend 1** (DB Architect, Auth & Admin CRUD) | Anggota 3 | `feat/be-core-admin` | Setup repo Git & Laravel Breeze, migrasi 7 tabel, Relasi Eloquent, `DatabaseSeeder` (38 Bandara, 6 Maskapai, Akun Default, Jadwal awal), Middleware `AdminMiddleware`, serta Controller CRUD Admin (`airports`, `airlines`, `flights` + *auto-generate* kursi, dan manifes). |
-| **Backend 2** (Search, Seat Locking & Payment) | Anggota 4 | `feat/be-booking-engine` | Logika pencarian & filter jadwal tersedia, proses *checkout* dengan `DB::transaction()` + `lockForUpdate()` (kunci kursi 15 menit), pembuatan `snap_token`, logika simulator pembayaran (`settlement` vs `expire`), serta *lazy check* kadaluarsa tanpa *Cron Job*. |
-| **PPT & QA** (Dokumentasi, Testing & Presenter) | Anggota 5 | `docs/presentation-qa` | Menyusun Diagram ERD 7 tabel, menyusun *Slide Presentasi (PPT)*, melakukan *Quality Assurance* (menguji skenario *race condition* kursi di 2 tab browser, simulasi kadaluarsa 15 menit, dan cetak E-Ticket). |
+| **Frontend 1** (Public, Search & E-Ticket UI) | Anggota 1 | `resources/views/flights/`, `bookings/index`, `bookings/ticket` | Landing page, hasil pencarian + filter, riwayat pesanan, E-Ticket siap cetak. **Sisa:** QR Code sungguhan. |
+| **Frontend 2** (Seat Picker, Snap UI & Admin UI) | Anggota 2 | `resources/views/bookings/create`, `payments/`, `admin/` | Form penumpang + denah kursi, Fake Midtrans Snap, layout Admin Panel. **Sisa:** tombol status flight, field delay, monitoring transaksi. |
+| **Backend 1** (DB Architect, Auth & Admin CRUD) | Anggota 3 | `app/Models/`, `database/`, `app/Http/Controllers/Admin/`, middleware | Migrasi, relasi Eloquent, seeder, `AdminMiddleware`, CRUD admin. |
+| **Backend 2** (Search, Seat Locking & Payment) | Anggota 4 | `app/Services/BookingService.php`, `BookingController`, `PaymentController` | Pencarian, checkout dengan *lock*, simulator pembayaran, *lazy expiry*. |
+| **PPT & QA** (Dokumentasi, Testing & Presenter) | Anggota 5 | `tests/`, `docs/` | ERD, slide PPT, QA *race condition* & *expiry*, cetak E-Ticket. |
+
+Branch dibuat **per tugas**, bukan per orang. Daftar tugas konkret yang tersisa: `11-status-proyek-dan-rencana-kerja.md`.
 
 ## 3. Arsitektur Database & Siklus Status (Upgraded)
 

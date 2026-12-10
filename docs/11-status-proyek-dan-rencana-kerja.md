@@ -152,12 +152,12 @@ Semua modul **inti sudah jalan**. Fokus sekarang bukan "membangun dari nol", tap
 
 ### 🔴 Prioritas 1 — wajib untuk demo yang meyakinkan
 
-| # | Tugas | Pemilik disarankan | File terkait | Status |
-|---|---|---|---|---|
-| 1 | **QR Code sungguhan di E-Ticket** | Frontend 1 | `resources/views/bookings/ticket.blade.php` | ⬜ |
-| 2 | **QA matrix race condition** (2 tab) | QA | — | ⬜ |
-| 3 | **QA skenario expiry 15 menit** | QA | — | ⬜ |
-| 4 | **Update ERD + slide PPT ke 8 tabel & nama kolom nyata** | QA | `docs/03` | ⬜ |
+| # | Tugas | Pemilik disarankan | File terkait | Branch | Status |
+|---|---|---|---|---|---|
+| 1 | **QR Code sungguhan di E-Ticket** | Frontend 1 | `resources/views/bookings/ticket.blade.php` | `feat/qr-code-eticket` | ⬜ |
+| 2 | **QA matrix race condition** (2 tab) | QA | — | `test/race-condition` | ⬜ |
+| 3 | **QA skenario expiry 15 menit** | QA | — | `test/expiry-scenario` | ⬜ |
+| 4 | **Update ERD + slide PPT ke 8 tabel & nama kolom nyata** | QA | `docs/03` | `docs/update-erd` | ⬜ |
 
 #### Detail Tugas 1 — QR Code
 
@@ -170,11 +170,11 @@ Sekarang tiket hanya menampilkan teks. Untuk demo yang meyakinkan, QR harus bisa
 
 ### 🟠 Prioritas 2 — melengkapi backend yang sudah ada
 
-| # | Tugas | Pemilik | Catatan |
-|---|---|---|---|
-| 5 | **Tombol ubah status penerbangan di UI admin** | Frontend 2 | Endpoint `PATCH /admin/flights/{id}/status` **sudah jadi**. Tinggal dropdown di `admin/flights/index.blade.php` atau `show.blade.php` |
-| 6 | **Field ETD/ETA/kode delay di form edit flight** | Frontend 2 | Validasi backend **sudah jadi**. Field form **belum** — admin belum bisa isi delay dari UI |
-| 7 | **Halaman monitoring transaksi** | Frontend 2 / Backend 1 | Docs minta "monitoring transaksi". Sekarang hanya dashboard angka. Belum ada daftar booking dengan filter status |
+| # | Tugas | Pemilik | Branch | Catatan |
+|---|---|---|---|---|
+| 5 | **Tombol ubah status penerbangan di UI admin** | Frontend 2 | `feat/admin-flight-status-ui` | Endpoint `PATCH /admin/flights/{id}/status` **sudah jadi**. Tinggal dropdown di `admin/flights/index.blade.php` atau `show.blade.php` |
+| 6 | **Field ETD/ETA/kode delay di form edit flight** | Frontend 2 | `feat/admin-delay-form` | Validasi backend **sudah jadi**. Field form **belum** — admin belum bisa isi delay dari UI |
+| 7 | **Halaman monitoring transaksi** | Frontend 2 / Backend 1 | `feat/admin-transactions` | Docs minta "monitoring transaksi". Sekarang hanya dashboard angka. Belum ada daftar booking dengan filter status |
 
 > ⚠️ Poin 5 dan 6 adalah **celah fungsional nyata**: backend siap tapi admin belum bisa memakainya dari UI.
 
@@ -221,6 +221,10 @@ Sesuai roadmap yang sudah ditetapkan, **jangan mulai** sebelum Fase 1 di atas se
 
 ## 6. Cek cepat untuk anggota baru
 
+> [!IMPORTANT]
+> Aturan branch berlaku untuk **semua orang, termasuk ketua**: tidak ada yang bekerja langsung di `main`.
+> Detail lengkap: `AGENTS.md` bagian 1 dan 3.
+
 ```powershell
 # 1. Kloning & setup
 git clone https://github.com/masrulhadi/jak-sabee.git
@@ -241,6 +245,14 @@ vendor\bin\phpunit --colors=never
 
 # 5. Jalankan
 php artisan serve
+```
+
+**Setiap kali mulai bekerja** (bukan hanya saat clone):
+
+```powershell
+git checkout main
+git pull origin main
+git checkout -b feat/tugas-yang-dikerjakan
 ```
 
 Akun demo:

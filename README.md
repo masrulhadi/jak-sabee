@@ -67,17 +67,19 @@ flowchart LR
 > Pembagian di bawah adalah *kepemilikan area kode*, bukan pekerjaan yang harus dibangun dari nol.
 > Untuk tugas konkret yang masih tersisa, baca **`docs/11-status-proyek-dan-rencana-kerja.md`**.
 
-| Anggota | Fokus Modul | Branch |
+| Anggota | Fokus Modul | Area Kode |
 | :--- | :--- | :--- |
-| **1 (Ketua)** | Core database, Models, Seeders, Auth, Middleware, integrasi repo | `main` |
-| **2** | Admin Panel: dashboard statistik, CRUD bandara/maskapai/jadwal, *auto-generate* kursi, monitoring transaksi | `feat/admin-panel` |
-| **3** | Beranda, pencarian jadwal, filter rute | `feat/flight-search` |
-| **4** | Form penumpang, denah kursi interaktif, *seat locking* | `feat/booking-seat` |
-| **5** | Simulasi pembayaran (Fake Midtrans Snap), E-Ticket, riwayat pesanan | `feat/payment-eticket` |
+| **1 (Ketua)** | Core database, Models, Seeders, Auth, Middleware, integrasi repo | `main` (hanya merge PR) |
+| **2** | Admin Panel: dashboard statistik, CRUD bandara/maskapai/jadwal, *auto-generate* kursi, monitoring transaksi | `resources/views/admin/` |
+| **3** | Beranda, pencarian jadwal, filter rute | `resources/views/flights/` |
+| **4** | Form penumpang, denah kursi interaktif, *seat locking* | `BookingService`, `resources/views/bookings/` |
+| **5** | Simulasi pembayaran (Fake Midtrans Snap), E-Ticket, riwayat pesanan | `resources/views/payments/`, `ticket.blade.php` |
 
 > [!IMPORTANT]
-> Anggota 2–5 bekerja di *branch* masing-masing, lalu membuat **Pull Request** ke `main` setelah fitur selesai diuji.
-> Jangan merge PR bila jumlah test turun di bawah 93.
+> **Tidak ada yang bekerja langsung di `main` — termasuk ketua.**
+> Setiap pekerjaan memakai **branch baru** dengan format `<tipe>/<deskripsi>`
+> (contoh: `feat/qr-code-eticket`, `fix/seat-lock-race`), lalu membuat **Pull Request** ke `main`.
+> Aturan lengkap: `AGENTS.md` bagian 1 dan 3.
 
 ---
 
@@ -134,12 +136,20 @@ DB_PASSWORD=
 
 ### 4. Masuk ke Branch & Jalankan Aplikasi
 
+> [!IMPORTANT]
+> **Jangan bekerja di `main`.** Buat branch baru untuk setiap pekerjaan — termasuk ketua.
+> Lakukan `git pull origin main` **setiap kali** mulai sesi kerja.
+
 ```powershell
-git checkout -b nama-branch-kamu
+git checkout main
+git pull origin main
+git checkout -b feat/nama-fitur-kamu
 php artisan serve
 ```
 
 Buka <http://127.0.0.1:8000>. Saat mengubah tampilan, jalankan `npm run dev` di terminal terpisah.
+
+Aturan branch, format commit, dan alur Pull Request lengkap ada di **`AGENTS.md`**.
 
 ---
 
