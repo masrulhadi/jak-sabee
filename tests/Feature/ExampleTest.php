@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Database\Seeders\AirportSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,7 +16,7 @@ class ExampleTest extends TestCase
     public function test_the_application_returns_a_successful_response(): void
     {
         // Beranda kini membaca daftar bandara, jadi perlu data master.
-        $this->seed(\Database\Seeders\AirportSeeder::class);
+        $this->seed(AirportSeeder::class);
 
         $response = $this->get('/');
 

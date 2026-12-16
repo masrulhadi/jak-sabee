@@ -7,6 +7,9 @@ use App\Models\Flight;
 use App\Models\FlightSeat;
 use App\Models\User;
 use App\Services\BookingService;
+use Database\Seeders\AirlineSeeder;
+use Database\Seeders\AirportSeeder;
+use Database\Seeders\FlightSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
 use Tests\TestCase;
@@ -16,16 +19,18 @@ class BookingFlowTest extends TestCase
     use RefreshDatabase;
 
     private User $customer;
+
     private User $otherCustomer;
+
     private Flight $flight;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->seed(\Database\Seeders\AirportSeeder::class);
-        $this->seed(\Database\Seeders\AirlineSeeder::class);
-        $this->seed(\Database\Seeders\FlightSeeder::class);
+        $this->seed(AirportSeeder::class);
+        $this->seed(AirlineSeeder::class);
+        $this->seed(FlightSeeder::class);
 
         $this->customer = User::create([
             'name' => 'Customer Satu', 'email' => 'c1@example.com', 'role' => 'customer',
@@ -54,7 +59,7 @@ class BookingFlowTest extends TestCase
             foreach (['A', 'B', 'C', 'D', 'E', 'F'] as $col) {
                 FlightSeat::create([
                     'flight_id' => $this->flight->id,
-                    'seat_number' => $row . $col,
+                    'seat_number' => $row.$col,
                     'seat_class' => 'economy',
                     'status' => FlightSeat::STATUS_AVAILABLE,
                 ]);

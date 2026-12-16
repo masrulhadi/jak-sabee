@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Airline;
 use App\Models\Airport;
 use App\Models\Flight;
 use App\Models\FlightSeat;
 use App\Models\User;
 use App\Services\BookingService;
+use Database\Seeders\AirlineSeeder;
+use Database\Seeders\AirportSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
 use Tests\TestCase;
@@ -19,25 +22,25 @@ class FlightZoneTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(\Database\Seeders\AirportSeeder::class);
-        $this->seed(\Database\Seeders\AirlineSeeder::class);
+        $this->seed(AirportSeeder::class);
+        $this->seed(AirlineSeeder::class);
     }
 
     private function makeFlight(string $originCode, string $destCode, string $dep, string $arr): Flight
     {
         $origin = Airport::where('code', $originCode)->firstOrFail();
         $dest = Airport::where('code', $destCode)->firstOrFail();
-        $base = \App\Models\Airline::firstOrFail();
+        $base = Airline::firstOrFail();
 
         $date = now()->addDays(5)->toDateString();
 
         return Flight::create([
-            'flight_number' => 'TZ-' . $originCode . $destCode,
+            'flight_number' => 'TZ-'.$originCode.$destCode,
             'airline_id' => $base->id,
             'origin_airport_id' => $origin->id,
             'destination_airport_id' => $dest->id,
-            'departure_time' => $date . ' ' . $dep . ':00',
-            'arrival_time' => $date . ' ' . $arr . ':00',
+            'departure_time' => $date.' '.$dep.':00',
+            'arrival_time' => $date.' '.$arr.':00',
             'price' => 1_000_000,
             'total_seats' => 60,
             'status' => 'scheduled',
@@ -77,11 +80,11 @@ class FlightZoneTest extends TestCase
     {
         $flight = Flight::create([
             'flight_number' => 'TZ-NEXTDAY',
-            'airline_id' => \App\Models\Airline::firstOrFail()->id,
+            'airline_id' => Airline::firstOrFail()->id,
             'origin_airport_id' => Airport::where('code', 'CGK')->value('id'),
             'destination_airport_id' => Airport::where('code', 'DJJ')->value('id'),
-            'departure_time' => now()->addDays(5)->toDateString() . ' 22:00:00',
-            'arrival_time' => now()->addDays(6)->toDateString() . ' 03:30:00',
+            'departure_time' => now()->addDays(5)->toDateString().' 22:00:00',
+            'arrival_time' => now()->addDays(6)->toDateString().' 03:30:00',
             'price' => 1_500_000,
             'total_seats' => 60,
             'status' => 'scheduled',
@@ -132,7 +135,7 @@ class FlightZoneTest extends TestCase
 
         $flight = Flight::create([
             'flight_number' => 'TZ-CLOSE',
-            'airline_id' => \App\Models\Airline::firstOrFail()->id,
+            'airline_id' => Airline::firstOrFail()->id,
             'origin_airport_id' => $origin->id,
             'destination_airport_id' => $dest->id,
             'departure_time' => $depLocal->format('Y-m-d H:i:s'),
@@ -161,7 +164,7 @@ class FlightZoneTest extends TestCase
         $depLocal = now()->setTimezone('Asia/Jayapura')->addHours(2);
         $flight = Flight::create([
             'flight_number' => 'TZ-OPEN-DJJ',
-            'airline_id' => \App\Models\Airline::firstOrFail()->id,
+            'airline_id' => Airline::firstOrFail()->id,
             'origin_airport_id' => Airport::where('code', 'DJJ')->value('id'),
             'destination_airport_id' => Airport::where('code', 'CGK')->value('id'),
             'departure_time' => $depLocal->format('Y-m-d H:i:s'),

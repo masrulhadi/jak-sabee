@@ -16,7 +16,7 @@ class AirlineController extends Controller
         if ($request->has('search')) {
             $search = $request->get('search');
             $query->where('code', 'like', "%{$search}%")
-                  ->orWhere('name', 'like', "%{$search}%");
+                ->orWhere('name', 'like', "%{$search}%");
         }
 
         // Pagination

@@ -104,8 +104,11 @@ git pull origin main          # ambil perubahan orang lain
 git checkout feat/nama-fitur
 git rebase main               # rapikan riwayat di atas main terbaru
 # selesaikan konflik bila ada
-vendor\bin\phpunit --colors=never
+composer verify               # format + analisis statis + semua test
 ```
+
+> CI di GitHub hanya berjalan saat **Pull Request ke `main`** (`.github/workflows/ci.yml`),
+> dan menjalankan perintah yang sama dengan `composer verify`. Pastikan lulus di lokal dulu.
 
 Bila semua hijau:
 
@@ -301,6 +304,11 @@ Rute lama yang **tidak ada**: `/booking/create`, `/payment/snap/{token}`.
 ### 4.10 Perintah berguna
 
 ```powershell
+composer verify                                 # WAJIB sebelum PR: format + phpstan + test
+composer lint                                   # perbaiki format otomatis (Pint)
+composer test                                   # semua test saja
+composer test:booking                           # test alur booking + siklus penerbangan
+composer test:admin                             # test area admin
 vendor\bin\phpunit --colors=never              # semua test
 vendor\bin\phpunit --filter BookingFlowTest     # satu file
 php artisan route:list --except-vendor          # daftar rute nyata

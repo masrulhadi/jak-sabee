@@ -10,9 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class PaymentController extends Controller
 {
-    public function __construct(private BookingService $bookings)
-    {
-    }
+    public function __construct(private BookingService $bookings) {}
 
     /**
      * Halaman pembayaran (Fake Midtrans Snap).
@@ -41,7 +39,7 @@ class PaymentController extends Controller
         $this->guardOwner($booking);
 
         $data = $request->validate([
-            'payment_method' => ['required', 'in:' . implode(',', array_keys(Payment::METHODS))],
+            'payment_method' => ['required', 'in:'.implode(',', array_keys(Payment::METHODS))],
         ]);
 
         if (! $booking->isPending()) {

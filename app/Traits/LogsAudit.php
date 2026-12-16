@@ -19,8 +19,8 @@ trait LogsAudit
     /**
      * Tulis satu catatan audit.
      *
-     * @param  string               $action  mis. "booking.paid"
-     * @param  array<string,mixed>  $context data tambahan (sudah tersanitasi)
+     * @param  string  $action  mis. "booking.paid"
+     * @param  array<string,mixed>  $context  data tambahan (sudah tersanitasi)
      */
     protected function audit(string $action, array $context = []): void
     {

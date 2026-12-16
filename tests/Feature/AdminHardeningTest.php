@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\AdminMiddleware;
 use App\Models\Airline;
 use App\Models\Airport;
 use App\Models\Flight;
 use App\Models\User;
+use Database\Seeders\AirlineSeeder;
+use Database\Seeders\AirportSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /**
@@ -25,8 +29,8 @@ class AdminHardeningTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(\Database\Seeders\AirportSeeder::class);
-        $this->seed(\Database\Seeders\AirlineSeeder::class);
+        $this->seed(AirportSeeder::class);
+        $this->seed(AirlineSeeder::class);
 
         $this->admin = User::create([
             'name' => 'Admin Uji', 'email' => 'admin-hardening@example.com',
@@ -57,9 +61,9 @@ class AdminHardeningTest extends TestCase
     public function test_guest_is_rejected_by_admin_middleware_directly(): void
     {
         // Uji middleware tanpa guard 'auth' agar celah null terdeteksi.
-        $this->app['router']->aliasMiddleware('standalone-admin', \App\Http\Middleware\AdminMiddleware::class);
+        $this->app['router']->aliasMiddleware('standalone-admin', AdminMiddleware::class);
 
-        \Illuminate\Support\Facades\Route::middleware('standalone-admin')
+        Route::middleware('standalone-admin')
             ->get('/__test/standalone-admin', fn () => 'bocor');
 
         $this->get('/__test/standalone-admin')->assertForbidden();

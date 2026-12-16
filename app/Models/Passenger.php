@@ -40,9 +40,9 @@ class Passenger extends Model
         }
 
         if ($len <= 8) {
-            return substr($nik, 0, 2) . str_repeat('*', $len - 4) . substr($nik, -2);
+            return substr($nik, 0, 2).str_repeat('*', $len - 4).substr($nik, -2);
         }
 
-        return substr($nik, 0, 4) . str_repeat('*', $len - 8) . substr($nik, -4);
+        return substr($nik, 0, 4).str_repeat('*', $len - 8).substr($nik, -4);
     }
 }

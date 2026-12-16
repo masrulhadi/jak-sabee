@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Airline;
+use App\Models\Airport;
 use App\Models\Flight;
 use App\Models\FlightSeat;
-use App\Models\Airport;
-use App\Models\Airline;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Validator;
+use Illuminate\Validation\ValidationException;
 
 class FlightController extends Controller
 {
@@ -38,6 +39,7 @@ class FlightController extends Controller
     {
         $airports = Airport::orderBy('city')->get();
         $airlines = Airline::orderBy('name')->get();
+
         return view('admin.flights.create', compact('airports', 'airlines'));
     }
 
@@ -78,7 +80,8 @@ class FlightController extends Controller
                 ->with('success', 'Jadwal penerbangan berhasil ditambahkan.');
         } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Gagal menyimpan jadwal: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Gagal menyimpan jadwal: '.$e->getMessage());
         }
     }
 
@@ -97,13 +100,14 @@ class FlightController extends Controller
     {
         $airports = Airport::orderBy('city')->get();
         $airlines = Airline::orderBy('name')->get();
+
         return view('admin.flights.edit', compact('flight', 'airports', 'airlines'));
     }
 
     public function update(Request $request, Flight $flight)
     {
         $validated = $request->validate([
-            'flight_number' => ['required', 'string', 'unique:flights,flight_number,' . $flight->id],
+            'flight_number' => ['required', 'string', 'unique:flights,flight_number,'.$flight->id],
             'airline_id' => ['required', 'exists:airlines,id'],
             'origin_airport_id' => ['required', 'exists:airports,id'],
             'destination_airport_id' => ['required', 'exists:airports,id', 'different:origin_airport_id'],
@@ -114,7 +118,7 @@ class FlightController extends Controller
             // Fase 1: delay opsional. Kosongkan untuk menghapus delay.
             'etd' => ['nullable', 'date'],
             'eta' => ['nullable', 'date', 'after:etd'],
-            'delay_code' => ['nullable', 'integer', 'in:' . implode(',', array_keys(Flight::DELAY_CODES))],
+            'delay_code' => ['nullable', 'integer', 'in:'.implode(',', array_keys(Flight::DELAY_CODES))],
         ], [
             'eta.after' => 'Perkiraan tiba (ETA) harus setelah perkiraan berangkat (ETD).',
             'delay_code.in' => 'Kode alasan delay tidak dikenal.',
@@ -157,7 +161,8 @@ class FlightController extends Controller
             return redirect()->route('admin.flights.index')->with('success', $message);
         } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->withInput()->with('error', 'Gagal memperbarui jadwal: ' . $e->getMessage());
+
+            return back()->withInput()->with('error', 'Gagal memperbarui jadwal: '.$e->getMessage());
         }
     }
 
@@ -177,7 +182,8 @@ class FlightController extends Controller
                 ->with('success', 'Jadwal penerbangan dihapus.');
         } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->with('error', 'Gagal menghapus jadwal: ' . $e->getMessage());
+
+            return back()->with('error', 'Gagal menghapus jadwal: '.$e->getMessage());
         }
     }
 
@@ -203,7 +209,7 @@ class FlightController extends Controller
     public function updateStatus(Request $request, Flight $flight)
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:' . implode(',', Flight::STATUSES)],
+            'status' => ['required', 'string', 'in:'.implode(',', Flight::STATUSES)],
         ]);
 
         try {
@@ -223,7 +229,7 @@ class FlightController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Status penerbangan diperbarui menjadi ' . $validated['status'] . '.');
+        return back()->with('success', 'Status penerbangan diperbarui menjadi '.$validated['status'].'.');
     }
 
     /**
@@ -239,11 +245,11 @@ class FlightController extends Controller
             return;
         }
 
-        $depUtc = \Carbon\Carbon::parse($validated['departure_time'], $origin->zone())->setTimezone('UTC');
-        $arrUtc = \Carbon\Carbon::parse($validated['arrival_time'], $destination->zone())->setTimezone('UTC');
+        $depUtc = Carbon::parse($validated['departure_time'], $origin->zone())->setTimezone('UTC');
+        $arrUtc = Carbon::parse($validated['arrival_time'], $destination->zone())->setTimezone('UTC');
 
         if ($arrUtc->lessThanOrEqualTo($depUtc)) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'arrival_time' => 'Waktu tiba harus setelah waktu berangkat (memperhitungkan zona waktu bandara).',
             ]);
         }
@@ -265,15 +271,15 @@ class FlightController extends Controller
         $departure = $validated['departure_time'];
 
         if ($code !== null && $etd === null) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'delay_code' => 'Kode alasan delay hanya boleh diisi bila ETD diperbarui.',
             ]);
         }
 
         // ETD mundur dari jadwal -> kode alasan wajib.
-        if ($etd !== null && \Carbon\Carbon::parse($etd)->greaterThan(\Carbon\Carbon::parse($departure))) {
+        if ($etd !== null && Carbon::parse($etd)->greaterThan(Carbon::parse($departure))) {
             if ($code === null) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'delay_code' => 'Kode alasan delay wajib diisi bila ETD lebih lambat dari jadwal keberangkatan.',
                 ]);
             }
@@ -281,10 +287,10 @@ class FlightController extends Controller
 
         // ETA harus setelah ETD (atau setelah jadwal bila ETD dipakai).
         if ($eta !== null) {
-            $base = \Carbon\Carbon::parse($etd ?? $departure);
+            $base = Carbon::parse($etd ?? $departure);
 
-            if (\Carbon\Carbon::parse($eta)->lessThanOrEqualTo($base)) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+            if (Carbon::parse($eta)->lessThanOrEqualTo($base)) {
+                throw ValidationException::withMessages([
                     'eta' => 'Perkiraan tiba (ETA) harus setelah perkiraan berangkat (ETD).',
                 ]);
             }
@@ -303,7 +309,7 @@ class FlightController extends Controller
         $candidates = [];
         for ($row = 1; $row <= 10; $row++) {
             foreach ($columns as $col) {
-                $candidates[] = $row . $col;
+                $candidates[] = $row.$col;
             }
         }
 

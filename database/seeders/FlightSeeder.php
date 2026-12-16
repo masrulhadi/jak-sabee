@@ -44,7 +44,7 @@ class FlightSeeder extends Seeder
 
         foreach ($routes as [$flightNo, $airlineCode, $originCode, $destCode, $dayOffset, $depTime, $arrTime, $price]) {
             // Lewati bila bandara/maskapai tidak tersedia
-            if (!isset($airports[$originCode], $airports[$destCode], $airlines[$airlineCode])) {
+            if (! isset($airports[$originCode], $airports[$destCode], $airlines[$airlineCode])) {
                 continue;
             }
 
@@ -72,7 +72,7 @@ class FlightSeeder extends Seeder
                     foreach ($columns as $col) {
                         $seats[] = [
                             'flight_id' => $flight->id,
-                            'seat_number' => $row . $col,
+                            'seat_number' => $row.$col,
                             'seat_class' => 'economy',
                             'status' => 'available',
                             'locked_until' => null,

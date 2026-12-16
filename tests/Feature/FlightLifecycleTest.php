@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Models\Airline;
 use App\Models\Airport;
 use App\Models\Flight;
+use App\Models\User;
 use App\Services\BookingService;
+use Database\Seeders\AirlineSeeder;
+use Database\Seeders\AirportSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -22,16 +24,16 @@ class FlightLifecycleTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(\Database\Seeders\AirportSeeder::class);
-        $this->seed(\Database\Seeders\AirlineSeeder::class);
+        $this->seed(AirportSeeder::class);
+        $this->seed(AirlineSeeder::class);
 
-        $this->admin = \App\Models\User::create([
+        $this->admin = User::create([
             'name' => 'Admin Uji', 'email' => 'lifecycle-admin@example.com',
             'role' => 'admin', 'password' => bcrypt('password'),
         ]);
     }
 
-    private \App\Models\User $admin;
+    private User $admin;
 
     /**
      * Buat penerbangan di masa depan (masih bisa dijual).
@@ -39,7 +41,7 @@ class FlightLifecycleTest extends TestCase
     private function flight(array $attributes = []): Flight
     {
         return Flight::create(array_merge([
-            'flight_number' => 'LC-' . fake()->unique()->numerify('####'),
+            'flight_number' => 'LC-'.fake()->unique()->numerify('####'),
             'airline_id' => Airline::firstOrFail()->id,
             'origin_airport_id' => Airport::where('code', 'CGK')->value('id'),
             'destination_airport_id' => Airport::where('code', 'DPS')->value('id'),
@@ -367,7 +369,7 @@ class FlightLifecycleTest extends TestCase
     public function test_status_endpoint_requires_admin(): void
     {
         $flight = $this->flight();
-        $customer = \App\Models\User::create([
+        $customer = User::create([
             'name' => 'Customer', 'email' => 'plain@example.com', 'role' => 'customer',
             'password' => bcrypt('password'),
         ]);

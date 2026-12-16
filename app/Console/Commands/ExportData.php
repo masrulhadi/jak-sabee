@@ -48,8 +48,8 @@ class ExportData extends Command
 
         file_put_contents($file, json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        $this->info('Sumber DB : ' . config('database.default') . ' @ ' . config('database.connections.' . config('database.default') . '.host'));
-        $this->info('Tujuan    : ' . $file);
+        $this->info('Sumber DB : '.config('database.default').' @ '.config('database.connections.'.config('database.default').'.host'));
+        $this->info('Tujuan    : '.$file);
 
         $this->table(['Tabel', 'Baris'], collect($counts)->map(fn ($n, $t) => [$t, $n])->values()->all());
 

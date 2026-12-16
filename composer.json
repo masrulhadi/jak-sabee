@@ -12,6 +12,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.16",
         "laravel/breeze": "^2.4",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
@@ -48,6 +49,16 @@
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
+        ],
+        "test:booking": "@php artisan test --filter \"BookingFlowTest|FlightLifecycleTest\"",
+        "test:admin": "@php artisan test --filter \"Admin\"",
+        "lint": "pint",
+        "lint:test": "pint --test",
+        "analyse": "@php vendor/bin/phpstan analyse --no-progress",
+        "verify": [
+            "@lint:test",
+            "@analyse",
+            "@test"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

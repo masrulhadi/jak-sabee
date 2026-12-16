@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Airport extends Model
 {
     public const TZ_WIB = 'Asia/Jakarta';
+
     public const TZ_WITA = 'Asia/Makassar';
+
     public const TZ_WIT = 'Asia/Jayapura';
 
     protected $fillable = ['code', 'name', 'city', 'province', 'timezone'];
