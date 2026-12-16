@@ -1,13 +1,13 @@
 # Arsitektur Database & Siklus Status
 
 > [!IMPORTANT]
-> **Diperbarui 11 Desember 2026 — dokumen ini kini mengikuti implementasi nyata.**
+> **Diperbarui 16 Desember 2026 — dokumen ini mengikuti migrasi dan kode nyata.**
 > Rancangan awal menyebut tujuh tabel dan nama kolom yang berbeda. Implementasi
-> yang berjalan memakai **delapan tabel** dan nama kolom di bawah. **Kode adalah
-> sumber kebenaran**: lihat `database/migrations/` bila ada keraguan.
+> yang berjalan memakai **delapan tabel** dan nama kolom di bawah. **Kode dan migrasi
+> adalah sumber kebenaran**: lihat `database/migrations/` bila ada keraguan.
 > Jangan membuat migrasi untuk mengubah nama kolom agar cocok dengan rancangan lama.
 
-Rancangan menggunakan **delapan tabel utama**: `users`, `airports`, `airlines`, `flights`, `flight_seats`, `bookings`, `passengers`, dan `payments`.
+Implementasi menggunakan **delapan tabel utama**: `users`, `airports`, `airlines`, `flights`, `flight_seats`, `bookings`, `passengers`, dan `payments`.
 
 ## A. Relasi delapan tabel
 
@@ -57,13 +57,13 @@ Rancangan menggunakan **delapan tabel utama**: `users`, `airports`, `airlines`, 
 | Tabel | Fungsi dan kolom penting |
 |---|---|
 | `users` | Akun pengguna: `role` (`admin`/`customer`), `phone`. |
-| `airports` | Bandara domestik: `code` (IATA), nama, kota, provinsi, `timezone` (WIB/WITA/WIT). |
+| `airports` | Bandara domestik: `code` (IATA), nama, kota, provinsi, `timezone`. Nilai `timezone` adalah nama IANA (`Asia/Jakarta`, `Asia/Makassar`, `Asia/Jayapura`); label tampilan WIB/WITA/WIT. |
 | `airlines` | Maskapai: `code`, nama, logo. |
 | `flights` | Maskapai, bandara asal/tujuan (`origin_airport_id`, `destination_airport_id`), `flight_number`, `departure_time`, `arrival_time`, `price`, `total_seats`, `status`. Tambahan operasional: `etd`, `eta`, `delay_code`. |
 | `flight_seats` | Kursi per penerbangan: `seat_number` (1A–10F), `seat_class`, `status` (`available`/`locked`/`booked`), `locked_until`, `locked_by`. |
-| `bookings` | Pemilik booking, penerbangan, `booking_code` (PNR), `total_passengers`, `total_price`, `status`, `expires_at`. |
+| `bookings` | Pemilik booking, penerbangan, `booking_code` (PNR), `total_passengers`, `total_price`, `status` (`pending`/`paid`/`expired`/`cancelled`), `expires_at`. |
 | `passengers` | Data penumpang: `title`, `full_name`, `nik`, `seat_number`, terhubung ke `booking_id` dan `flight_seat_id`. |
-| `payments` | `transaction_id`, `payment_method`, `amount`, `status`, `snap_token`, `paid_at`. |
+| `payments` | `transaction_id`, `payment_method`, `amount`, `status`, `snap_token`, `paid_at`. Metode: `va_bca`, `va_bni`, `va_mandiri`, `qris`. Status: `pending`, `settlement`, `expire`, `cancel`. |
 
 > Catatan konsistensi: rancangan lama menyebut "tujuh tabel" tetapi diagramnya menampilkan delapan entitas. Implementasi memakai **delapan tabel**, dengan `passengers` terpisah dari `bookings`.
 
@@ -95,3 +95,15 @@ Rancangan menggunakan **delapan tabel utama**: `users`, `airports`, `airlines`, 
 - Kode PNR/booking memakai pola `JSB-XXXXXX`.
 - Payment menyimpan `transaction_id` dan `snap_token`.
 - Metode simulator yang tersedia: BCA Virtual Account, BNI Virtual Account, Mandiri Virtual Account, dan QRIS.
+- QRIS dan VA di sini adalah **simulasi**; tidak ada QR pembayaran yang dibuat atau dipindai.
+
+## F. Siklus status penerbangan
+
+`flights.status` yang sah: `scheduled` → `boarding` → `departed` → `landed` → `arrived`.
+Pembatalan hanya boleh dari `scheduled` atau `boarding` menjadi `cancelled`.
+Transisi divalidasi di `Flight::transitionTo()` memakai `Flight::TRANSITIONS`.
+
+> **`delayed` bukan status.** Penerbangan yang delay tetap `scheduled`; delay disimpan di
+> `etd`, `eta`, dan `delay_code`. Komentar status pada file migrasi awal
+> (`scheduled | delayed | departed | cancelled`) adalah komentar lama dan tidak dipakai
+> sebagai daftar status resmi.

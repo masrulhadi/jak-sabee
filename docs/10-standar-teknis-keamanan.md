@@ -28,8 +28,11 @@ Halaman pembayaran dan E-Ticket harus memastikan bahwa booking dimiliki oleh pen
 Contoh pemeriksaan dari rancangan:
 
 ```php
-abort_if($booking->user_id !== auth()->id(), 403);
+abort_if($booking->user_id !== Auth::id(), 403);
 ```
+
+> Implementasi memakai `isOwnedBy(Auth::user())` di controller, yang hasilnya setara
+> dan lebih mudah diuji.
 
 Pemeriksaan ini mencegah pengguna mengakses pembayaran atau E-Ticket milik akun lain hanya dengan menebak ID booking.
 

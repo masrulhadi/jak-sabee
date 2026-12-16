@@ -4,8 +4,8 @@ Dokumen ini adalah **kontrak kerja** untuk setiap orang (dan AI agent) yang meny
 Baca seluruhnya **sebelum** menulis kode. Aturan di sini mengalahkan kebiasaan pribadi.
 
 > Repo: `https://github.com/masrulhadi/jak-sabee.git`
-> Stack: Laravel 13 · PHP 8.3+ · Blade + Tailwind + Alpine · MySQL 8 (Laragon)
-> Status saat ini: **93 test lolos, 258 assertion**
+> Stack: Laravel 13 · PHP 8.4.1+ · Blade + Tailwind CSS 3 + Alpine · MySQL 8 (Laragon)
+> Status saat ini: **99 test lolos, 294 assertion** (diverifikasi 16 Desember 2026 dengan `composer verify`)
 
 ---
 
@@ -46,7 +46,7 @@ Dokumen di `docs/` menyimpan **rancangan**, dan sebagian sudah usang. Bila ada p
 
 ### 1.4 Jangan menurunkan jumlah test
 
-Sebelum membuat Pull Request, pastikan test **tetap hijau dan tidak berkurang** dari 93.
+Sebelum membuat Pull Request, pastikan test **tetap hijau dan tidak berkurang** dari 99.
 
 ```powershell
 vendor\bin\phpunit --colors=never
@@ -78,7 +78,7 @@ copy .env.example .env    # HANYA bila .env belum ada
 php artisan key:generate
 php artisan migrate:fresh --seed
 
-# 6. Pastikan baseline test hijau (harus 93)
+# 6. Pastikan baseline test hijau (harus 99)
 vendor\bin\phpunit --colors=never
 
 # 7. Jalankan aplikasi
@@ -258,7 +258,9 @@ Perubahan status booking **hanya** di `app/Services/BookingService.php`:
 | `cancelByOwner()` | Batalkan oleh pemilik |
 | `assertFlightBookable()` | Validasi flight bisa dijual |
 
-Bila ada perubahan status baru, **wajib** menambahkan audit log (lihat `app/Traits/LogsAudit.php`).
+Bila ada perubahan status **booking** baru, **wajib** menambahkan audit log (lihat `app/Traits/LogsAudit.php`).
+Transisi status penerbangan saat ini belum punya audit setara; itu backlog di `docs/11`, bukan izin
+untuk melewati audit pada alur booking.
 
 ### 4.6 Keamanan yang tidak boleh dilanggar
 
@@ -291,7 +293,8 @@ Bila ada perubahan status baru, **wajib** menambahkan audit log (lihat `app/Trai
 /admin/*                 area admin
 ```
 
-Rute lama yang **tidak ada**: `/booking/create`, `/payment/snap/{token}`.
+Rute lama yang **tidak ada**: `/booking/create`, `/payment/snap/{token}`,
+`/payment/instruction/{token}`.
 
 ### 4.9 Gaya kode
 

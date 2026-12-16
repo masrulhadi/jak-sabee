@@ -1,8 +1,16 @@
 # Dokumentasi Perencanaan Proyek: Jak Sabee.com
 
+> [!WARNING]
+> **Dokumen rancangan historis — bukan spesifikasi implementasi.**
+> Bagian mind map, wireframe, dan sebagian catatan di bawah berasal dari rancangan awal.
+> Nama tabel/kolom, jumlah bandara, rute, dan status di sini bisa berbeda dari kode.
+> Acuan aktif: `03-arsitektur-database.md`, `04-workflow-end-to-end.md`, dan
+> `11-status-proyek-dan-rencana-kerja.md`. Jangan membuat migrasi untuk menyesuaikan kode
+> dengan dokumen ini.
+
 ## Sistem Pemesanan Tiket Pesawat Domestik & Jadwal Keberangkatan Berbasis Web (Laravel)
 
-Dokumen ini merupakan rancangan final yang menggabungkan konsep antarmuka modern (**Tema Desain 1: FlyHigh**) dengan arsitektur backend tangguh (**PRD Jak Sabee.com**) menggunakan **Laravel**, **Laragon**, **MySQL**, **Tailwind CSS**, dan **Alpine.js** di **VS Code**.
+Dokumen ini merupakan rancangan historis yang menggabungkan konsep antarmuka modern (**Tema Desain 1: FlyHigh**) dengan arsitektur backend (**PRD Jak Sabee.com**) menggunakan **Laravel**, **Laragon**, **MySQL**, **Tailwind CSS**, dan **Alpine.js** di **VS Code**.
 
 ## 1. Mind Map Pengerjaan Proyek (Upgraded)
 
@@ -15,14 +23,14 @@ MIND MAP: PROJECT LARAVEL - JAK SABEE.COM (TIKET PESAWAT DOMESTIK)
 │   ├── Setup Repository GitHub (2 Frontend, 2 Backend, 1 PPT & QA)
 │   └── Konfigurasi Database MySQL di Laragon (.env)
 │
-├── 2. BASIS DATA RELASIONAL (7 TABEL)
+├── 2. BASIS DATA RELASIONAL (RANCANGAN AWAL: 7 TABEL; IMPLEMENTASI: 8 TABEL)
 │   ├── `users` (Role: Admin & Customer)
-│   ├── `airports` (38 Bandara Domestik Indonesia + Kode IATA)
+│   ├── `airports` (Rancangan: 38 bandara; implementasi: 178 bandara/38 provinsi)
 │   ├── `airlines` (6 Maskapai Nasional: GA, ID, JT, QG, QZ, IU)
 │   ├── `flights` (Jadwal Penerbangan, Rute Bandara, Waktu, Harga Dasar)
 │   ├── `flight_seats` (Auto-generate kursi 1A–10F + status lock 15 menit)
 │   ├── `bookings` & `passengers` (Kode PNR JSB-XXXXXX & Data NIK Penumpang)
-│   └── `payments` (Order ID, Snap Token, VA/QRIS, Status Settlement/Expire)
+│   └── `payments` (Rancangan: Order ID; implementasi: transaction_id + payment_method)
 │
 ├── 3. FITUR CUSTOMER (PENUMPANG)
 │   ├── Pencarian Penerbangan Domestik (One-Way) + Filter Harga & Jam
@@ -35,7 +43,8 @@ MIND MAP: PROJECT LARAVEL - JAK SABEE.COM (TIKET PESAWAT DOMESTIK)
 │   ├── Dashboard Ringkasan Statistik & Total Pendapatan (`paid`)
 │   ├── CRUD Master Bandara (`airports`) & Maskapai (`airlines`)
 │   ├── CRUD Jadwal Penerbangan (`flights` + Auto-Generate Kursi)
-│   └── Monitoring Transaksi & Manifes Penumpang per Penerbangan
+│   └── Manifes Penumpang per Penerbangan + 8 transaksi terbaru di dashboard
+│       (halaman monitoring berfilter status belum ada)
 │
 ├── 5. TAMPILAN (FRONTEND - TEMA FLYHIGH)
 │   ├── Hero Banner + Floating Search Card (Dropdown 38 Bandara + Swap)
@@ -45,7 +54,7 @@ MIND MAP: PROJECT LARAVEL - JAK SABEE.COM (TIKET PESAWAT DOMESTIK)
 │
 └── 6. OUTPUT & PENILAIAN
     ├── Source Code Terintegrasi (100% Jalan Lokal Tanpa API Eksternal)
-    ├── Diagram ERD 7 Tabel & Alur Sistem
+    ├── Diagram ERD (rancangan awal 7 tabel; implementasi 8 tabel) & Alur Sistem
     ├── Slide Presentasi (PPT)
     └── Demo Aplikasi End-to-End (Simulasi Sukses & Kadaluarsa)
 ```
@@ -53,7 +62,8 @@ MIND MAP: PROJECT LARAVEL - JAK SABEE.COM (TIKET PESAWAT DOMESTIK)
 ## 2. Pembagian Tugas & Git Workflow (2 FE, 2 BE, 1 PPT)
 
 > [!IMPORTANT]
-> **Diperbarui 11 Desember 2026.** Seluruh modul inti sudah diimplementasikan dan lolos 93 test.
+> **Catatan historis.** Angka test dan status di bagian ini bukan baseline aktif.
+> Baseline terbaru ada di `11-status-proyek-dan-rencana-kerja.md`.
 > Tabel di bawah adalah **kepemilikan area kode**, bukan pekerjaan yang harus dibangun dari nol.
 >
 > **Tidak ada yang bekerja langsung di `main` — termasuk ketua.** Setiap pekerjaan memakai
@@ -65,7 +75,7 @@ Komposisi tim terdiri dari **2 Frontend**, **2 Backend**, dan **1 PPT/QA**:
 | Peran Tim | Penanggung Jawab | Area Kode | Fokus Pengerjaan & Deliverables |
 | :--- | :--- | :--- | :--- |
 | **Frontend 1** (Public, Search & E-Ticket UI) | Anggota 1 | `resources/views/flights/`, `bookings/index`, `bookings/ticket` | Landing page, hasil pencarian + filter, riwayat pesanan, E-Ticket siap cetak. **Sisa:** QR Code sungguhan. |
-| **Frontend 2** (Seat Picker, Snap UI & Admin UI) | Anggota 2 | `resources/views/bookings/create`, `payments/`, `admin/` | Form penumpang + denah kursi, Fake Midtrans Snap, layout Admin Panel. **Sisa:** tombol status flight, field delay, monitoring transaksi. |
+| **Frontend 2** (Seat Picker, Snap UI & Admin UI) | Anggota 2 | `resources/views/bookings/create`, `payments/`, `admin/` | Form penumpang + denah kursi, simulator pembayaran, layout Admin Panel. **Sudah ada:** kontrol status di halaman detail dan field ETD/ETA/kode delay di form edit. **Sisa opsional:** monitoring transaksi berfilter status. |
 | **Backend 1** (DB Architect, Auth & Admin CRUD) | Anggota 3 | `app/Models/`, `database/`, `app/Http/Controllers/Admin/`, middleware | Migrasi, relasi Eloquent, seeder, `AdminMiddleware`, CRUD admin. |
 | **Backend 2** (Search, Seat Locking & Payment) | Anggota 4 | `app/Services/BookingService.php`, `BookingController`, `PaymentController` | Pencarian, checkout dengan *lock*, simulator pembayaran, *lazy expiry*. |
 | **PPT & QA** (Dokumentasi, Testing & Presenter) | Anggota 5 | `tests/`, `docs/` | ERD, slide PPT, QA *race condition* & *expiry*, cetak E-Ticket. |
@@ -75,8 +85,8 @@ Branch dibuat **per tugas**, bukan per orang. Daftar tugas konkret yang tersisa:
 ## 3. Arsitektur Database & Siklus Status (Upgraded)
 
 > [!IMPORTANT]
-> **Diperbarui 11 Desember 2026.** Implementasi memakai **delapan tabel** dan nama
-> kolom yang berbeda dari rancangan awal (mis. `airports.code` bukan `iata_code`,
+> **Catatan historis (diselaraskan 16 Desember 2026).** Implementasi memakai **delapan tabel**
+> dan nama kolom yang berbeda dari rancangan awal (mis. `airports.code` bukan `iata_code`,
 > `flights.price` bukan `base_price`, `flight_seats.status` bukan `is_available`).
 > Lihat `03-arsitektur-database.md` bagian C untuk daftar lengkapnya.
 > **Kode adalah sumber kebenaran.**
@@ -157,7 +167,7 @@ Branch dibuat **per tugas**, bukan per orang. Daftar tugas konkret yang tersisa:
    │                                           │
    │                                           ▼
    │                                    [ E-Ticket Digital (/booking/{booking}/ticket) ]
-   │                                    (Kode PNR JSB-XXXXXX, QR Code, Cetak)
+   │                                    (Kode PNR JSB-XXXXXX, placeholder QR, Cetak)
    │
    └──► [POST /payment/{booking}/failure] / Timer Habis ──► Status: EXPIRED
         (Kursi dilepas kembali)
@@ -165,8 +175,9 @@ Branch dibuat **per tugas**, bukan per orang. Daftar tugas konkret yang tersisa:
 
 > [!NOTE]
 > Rute di atas adalah **rute nyata** yang terdaftar di `routes/web.php`.
-> Rancangan lama memakai `/booking/create` dan `/payment/snap/{token}`; keduanya **tidak ada**
-> di implementasi. Semua halaman pembayaran memakai ID booking, bukan token.
+> Rancangan lama memakai `/booking/create`, `/payment/snap/{token}`, dan
+> `/payment/instruction/{token}`; ketiganya **tidak ada** di implementasi.
+> Semua halaman pembayaran memakai ID booking, bukan token.
 > Halaman `/` adalah landing page untuk tamu dan mengarahkan pengguna yang sudah login ke `/beranda`.
 
 ## 5. Spesifikasi Design Theme (Adaptasi Desain 1: FlyHigh)
@@ -180,7 +191,7 @@ Mempertahankan visual modern **Desain 1 (FlyHigh)** yang disesuaikan dengan kebu
   * **Status Badges:** `emerald-100 text-emerald-700` (`Paid / Lunas`), `amber-100 text-amber-700` (`Pending / Menunggu Bayar`), `rose-100 text-rose-700` (`Expired / Kadaluarsa`).
 * **Penyesuaian Komponen Form Pencarian:**
   * Menghapus pilihan *Round-Trip* (dikunci khusus *One-Way* sesuai batasan ruang lingkup).
-  * Mengubah input Asal & Tujuan menjadi *dropdown* berisi 38 bandara (`BTJ - Banda Aceh`, `CGK - Jakarta`, dll.) lengkap dengan tombol *swap* Alpine.js.
+  * Mengubah input Asal & Tujuan menjadi *dropdown* bandara (`BTJ - Banda Aceh`, `CGK - Jakarta`, dll.) lengkap dengan tombol *swap* Alpine.js. Rancangan menyebut 38 bandara; seeder implementasi berisi **178 bandara di 38 provinsi**.
 
 ## 6. Blueprint Wireframe Halaman Utama & Baru
 
@@ -231,7 +242,7 @@ Mempertahankan visual modern **Desain 1 (FlyHigh)** yang disesuaikan dengan kebu
 +-----------------------------------------------------------------------+
 |  JAK SABEE.COM — MIDTRANS SNAP SIMULATOR      Sisa Waktu: 14:52       |
 +-----------------------------------------------------------------------+
-|  Order ID: JSB-20261210-8924          Total Tagihan: Rp 1.450.000     |
+|  Transaction ID: TRX-XXXXXXXXXX        Total Tagihan: Rp 1.450.000    |
 |                                                                       |
 |  Metode Pembayaran: BCA Virtual Account                               |
 |  Nomor VA         : [ 8801081234567890 ] (Salin)                      |

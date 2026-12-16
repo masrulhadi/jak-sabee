@@ -21,15 +21,19 @@
    |                                           |
    |                                           v
    |                                    [ E-Ticket Digital (/booking/{booking}/ticket) ]
-   |                                    (Kode PNR JSB-XXXXXX, QR Code, Cetak)
+   |                                    (Kode PNR JSB-XXXXXX, placeholder QR, Cetak)
    |
    +--> [Simulasi Gagal / Timer Habis] ---> Status: EXPIRED (Kursi dilepas kembali)
 ```
 
 > [!NOTE]
-> Rute di atas adalah rute nyata. Rancangan lama menyebut `/booking/create` dan
-> `/payment/snap/{token}` — keduanya **tidak dipakai**. Halaman pembayaran memakai
-> ID booking, bukan token.
+> Rute di atas adalah rute nyata. Rancangan lama menyebut `/booking/create`,
+> `/payment/snap/{token}`, dan `/payment/instruction/{token}` — ketiganya **tidak dipakai**.
+> Halaman pembayaran memakai ID booking, bukan token.
+>
+> **QRIS = simulasi pembayaran.** Halaman instruksi hanya menampilkan kotak teks
+> "QR Code / Simulasi"; tidak ada QR pembayaran yang dibuat atau dipindai.
+> **QR E-Ticket = placeholder teks**, bukan QR yang bisa dipindai. QR sungguhan masih backlog.
 
 ## Tahapan proses
 
@@ -45,4 +49,11 @@
 
 ## Alur admin
 
-Admin mengelola statistik dan pendapatan transaksi berstatus `paid`, master bandara, master maskapai, jadwal penerbangan, serta monitoring transaksi dan manifes penumpang per penerbangan.
+Admin mengelola statistik dan pendapatan transaksi berstatus `paid`, master bandara, master maskapai,
+jadwal penerbangan, serta manifes penumpang per penerbangan.
+
+- Dashboard menampilkan **8 transaksi terbaru** dari database, bukan data contoh.
+- Kontrol ubah status penerbangan ada di **halaman detail**; hanya transisi yang sah yang ditampilkan.
+- Form edit penerbangan sudah menyediakan `etd`, `eta`, dan `delay_code`.
+- Halaman daftar transaksi dengan filter status **belum ada**; dashboard hanya menampilkan 8 terbaru.
+  Halaman itu dicatat sebagai kandidat backlog, bukan fitur yang sudah jadi.

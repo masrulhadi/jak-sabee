@@ -8,7 +8,8 @@ Dokumentasi ini merupakan pemisahan rancangan terbaru proyek Jak Sabee.com. Ranc
 
 | File | Isi |
 |---|---|
-| `01-mindmap-proyek.md` | Ruang lingkup dan pilar utama proyek |
+| `01-mindmap-proyek.md` | Mind map **historis** (rancangan awal; bukan skema implementasi) |
+| `dokumentasi_proyek_laravel_sistem_pemesanan_tiket_pesawat.md` | Rancangan historis lengkap (mind map, wireframe, standar awal) |
 | `02-pembagian-tugas-tim.md` | Pembagian peran lima anggota dan Git workflow |
 | `03-arsitektur-database.md` | Relasi delapan tabel, nama kolom nyata, dan siklus status transaksi |
 | `04-workflow-end-to-end.md` | Alur pemesanan dari pencarian hingga pembayaran |
@@ -31,4 +32,7 @@ Dokumentasi ini merupakan pemisahan rancangan terbaru proyek Jak Sabee.com. Ranc
 
 ## Catatan penggunaan
 
-Dokumen ini merepresentasikan rancangan/requirement, bukan bukti bahwa seluruh fitur telah diimplementasikan atau diuji. Simulator pembayaran yang dijelaskan ditujukan untuk pengujian dan demo lokal, bukan integrasi pembayaran produksi.
+Dokumen rancangan (terutama `01`, `05`–`09`, dan dokumen panjang) **bukan** bukti bahwa seluruh
+fitur telah diimplementasikan atau diuji. Simulator pembayaran ditujukan untuk pengujian dan demo
+lokal, bukan integrasi pembayaran produksi. **Status implementasi aktif hanya ada di
+`11-status-proyek-dan-rencana-kerja.md`.**
