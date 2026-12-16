@@ -193,7 +193,7 @@ class FlightController extends Controller
             ->whereDate('departure_time', '<=', now()->addDays(7)->toDateString())
             ->groupBy('origin_airport_id', 'destination_airport_id')
             ->orderBy('next_departure')
-            ->limit(4)
+            ->limit(8)
             ->get();
     }
 }
