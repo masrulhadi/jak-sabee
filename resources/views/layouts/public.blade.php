@@ -18,6 +18,7 @@
             <nav class="flex items-center gap-1 sm:gap-4 text-sm font-medium">
                 <a href="{{ route('flights.index') }}" class="px-3 py-2 rounded-lg hover:bg-slate-100 {{ request()->routeIs('flights.index') ? 'text-sky-600' : 'text-slate-600' }}">Beranda</a>
                 <a href="{{ route('flights.search') }}" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600">Jadwal</a>
+                <a href="{{ route('flights.map') }}" class="px-3 py-2 rounded-lg hover:bg-slate-100 {{ request()->routeIs('flights.map') ? 'text-sky-600' : 'text-slate-600' }}">Peta Live</a>
                 @auth
                     <a href="{{ route('bookings.index') }}" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600">Pesanan Saya</a>
                     @if (auth()->user()->isAdmin())

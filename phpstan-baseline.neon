@@ -1,18 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:column\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/FlightController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:row\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/FlightController.php
-
-		-
 			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\Verified constructor expects Illuminate\\Contracts\\Auth\\MustVerifyEmail, App\\Models\\User\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -25,28 +13,10 @@ parameters:
 			path: app/Http/Controllers/BookingController.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, seat_number\: string, row\: int, column\: string, status\: string\}, Closure\(App\\Models\\FlightSeat\)\: array\{id\: int\<0, max\>, seat_number\: string, row\: int, column\: string, status\: string\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/BookingController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$payment_method\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/PaymentController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:zone\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Models/Flight.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:selectable\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Models/Flight.php
 
 		-
 			message: '#^Cannot call method diffInMinutes\(\) on string\.$#'
