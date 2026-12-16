@@ -41,9 +41,9 @@
             @else
                 <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-center">
                     <p class="text-xs text-sky-700 mb-2">QRIS (simulasi)</p>
-                    <div class="mx-auto h-40 w-40 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-slate-300 text-xs">
-                        QR Code<br>Simulasi
-                    </div>
+                    <div id="qris-code" class="mx-auto p-2 bg-white border border-slate-200 rounded-lg w-fit"></div>
+                    <p class="mt-2 font-mono text-xs font-semibold text-slate-600">{{ $payment->transaction_id }}</p>
+                    <p class="text-xs text-slate-500 mt-2">Pindai dengan aplikasi pembayaran. QR ini simulasi, tidak terhubung ke gateway mana pun.</p>
                 </div>
             @endif
 
@@ -70,6 +70,10 @@
 @endsection
 
 @push('scripts')
+{{-- Skrip QR hanya dimuat untuk metode QRIS. --}}
+@if (! $payment->isVirtualAccount())
+    <script src="{{ asset('js/qrcode.min.js') }}"></script>
+@endif
 <script>
 document.querySelectorAll('[data-countdown]').forEach(el => {
     let s = parseInt(el.dataset.countdown, 10) || 0;
@@ -83,5 +87,23 @@ document.querySelectorAll('[data-countdown]').forEach(el => {
     tick();
     const t = setInterval(tick, 1000);
 });
+
+@if (! $payment->isVirtualAccount())
+    // QRIS simulasi: isi QR memuat merchant, transaction_id, dan nominal
+    // agar terlihat informatif saat dipindai, tanpa mengirim ke gateway.
+    (function () {
+        const container = document.getElementById('qris-code');
+        if (!container || typeof QRCode === 'undefined') return;
+        container.innerHTML = '';
+        new QRCode(container, {
+            text: @json('JAKSABEE.QRIS.'.$payment->transaction_id.'.'.((int) $booking->total_price)),
+            width: 144,
+            height: 144,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    })();
+@endif
 </script>
 @endpush
