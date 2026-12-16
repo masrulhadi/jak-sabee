@@ -9,7 +9,7 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans antialiased bg-slate-50 text-slate-900">
+<body class="flex min-h-screen flex-col font-sans antialiased bg-slate-50 text-slate-900">
     <header class="bg-white border-b border-slate-100 sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
             <a href="{{ route('flights.index') }}" class="text-2xl font-extrabold tracking-tight">
@@ -46,14 +46,53 @@
         </div>
     @endif
 
-    <main class="max-w-6xl mx-auto px-4 py-8">
+    <main class="w-full max-w-6xl mx-auto px-4 py-8 flex-1">
         @yield('content')
     </main>
 
-    <footer class="border-t border-slate-100 bg-white mt-12">
-        <div class="max-w-6xl mx-auto px-4 py-8 text-sm text-slate-500">
-            <p class="font-semibold text-slate-700">Jak Sabee.com</p>
-            <p>Simulasi pemesanan tiket pesawat domestik. Pembayaran menggunakan simulator lokal, bukan transaksi sungguhan.</p>
+    <footer class="mt-auto border-t border-slate-200 bg-white">
+        <div class="max-w-6xl mx-auto px-4 py-10">
+            <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="lg:col-span-2">
+                    <a href="{{ route('flights.index') }}" class="text-xl font-extrabold tracking-tight">
+                        <span class="text-sky-600">Jak</span> Sabee<span class="text-slate-400">.com</span>
+                    </a>
+                    <p class="mt-3 max-w-sm text-sm leading-relaxed text-slate-500">
+                        Pesan tiket pesawat domestik dengan mudah, cepat, dan aman — dari pencarian jadwal
+                        hingga E-Ticket dalam satu alur.
+                    </p>
+                    <p class="mt-4 text-xs text-slate-400">
+                        Menghubungkan kota-kota di 38 provinsi Indonesia bersama maskapai nasional terpercaya.
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jelajahi</p>
+                    <ul class="mt-3 space-y-2 text-sm">
+                        <li><a href="{{ route('flights.index') }}" class="text-slate-600 hover:text-sky-600">Beranda</a></li>
+                        <li><a href="{{ route('flights.index') }}" class="text-slate-600 hover:text-sky-600">Cari Jadwal</a></li>
+                        <li><a href="{{ route('flights.map') }}" class="text-slate-600 hover:text-sky-600">Peta Live</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Akun</p>
+                    <ul class="mt-3 space-y-2 text-sm">
+                        @auth
+                            <li><a href="{{ route('bookings.index') }}" class="text-slate-600 hover:text-sky-600">Pesanan Saya</a></li>
+                            <li><a href="{{ route('profile.edit') }}" class="text-slate-600 hover:text-sky-600">Profil</a></li>
+                        @else
+                            <li><a href="{{ route('login') }}" class="text-slate-600 hover:text-sky-600">Masuk</a></li>
+                            <li><a href="{{ route('register') }}" class="text-slate-600 hover:text-sky-600">Daftar</a></li>
+                        @endauth
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 flex flex-col gap-2 border-t border-slate-100 pt-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+                <p>© {{ now()->year }} Jak Sabee.com. Seluruh hak cipta dilindungi.</p>
+                <p>Perjalanan domestik yang lebih sederhana untuk Anda.</p>
+            </div>
         </div>
     </footer>
 

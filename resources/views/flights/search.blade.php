@@ -105,9 +105,8 @@
             @if ($emptyReason === 'route')
                 <h3 class="mt-4 text-lg font-extrabold">Rute langsung belum tersedia</h3>
                 <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">
-                    Data demo belum memiliki penerbangan langsung {{ $origin->code }} → {{ $destination->code }}.
                     @if ($popularRoutes->isNotEmpty())
-                        Coba salah satu rute yang sudah tersedia:
+                        Jelajahi rute populer berikut untuk menemukan jadwal yang sesuai.
                     @else
                         Coba ubah bandara asal atau tujuan.
                     @endif

@@ -67,7 +67,7 @@ class FlightSearchEmptyStateTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Rute langsung belum tersedia');
-        $response->assertSee('Coba salah satu rute yang sudah tersedia');
+        $response->assertSee('Jelajahi rute populer berikut');
         $response->assertSee('AMQ');
         $response->assertSee('DJJ');
         $response->assertDontSee('Tidak ada penerbangan tersedia');

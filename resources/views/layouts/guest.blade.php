@@ -63,13 +63,13 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                             </svg>
                         </span>
-                        Pembayaran VA/QRIS memakai simulator lokal untuk demo.
+                        Pembayaran VA/QRIS dengan panduan langkah demi langkah.
                     </li>
                 </ul>
             </div>
 
             <p class="relative mt-8 text-xs leading-relaxed text-slate-500">
-                Simulasi pemesanan tiket pesawat domestik. Tidak ada transaksi uang sungguhan.
+                Perjalanan domestik yang lebih sederhana — pesan, pilih kursi, dan terbang.
             </p>
         </aside>
 
