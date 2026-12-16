@@ -124,7 +124,7 @@ Lalu buka **Pull Request ke `main`** di GitHub.
 Format: `<tipe>/<deskripsi-singkat-kebab-case>`
 
 | Tipe | Dipakai untuk | Contoh |
-|---|---|---|
+| --- | --- | --- |
 | `feat/` | Fitur baru | `feat/qr-code-eticket` |
 | `fix/` | Perbaikan bug | `fix/seat-lock-race` |
 | `docs/` | Dokumentasi saja | `docs/update-erd` |
@@ -137,7 +137,7 @@ Gunakan **huruf kecil** dan **tanda hubung**. Satu branch = satu pekerjaan.
 
 Format: `<tipe>(<area>): <ringkasan kalimat perintah>`
 
-```
+```text
 feat(ticket): tambah QR code yang bisa dipindai
 fix(seat): cegah kursi terambil dua kali saat checkout
 docs(erd): selaraskan tabel dengan migrasi nyata
@@ -167,7 +167,7 @@ test(booking): tambah skenario expiry 15 menit
 
 ### 4.1 Skema database nyata — 8 tabel
 
-```
+```text
 users ──< bookings >── flights >── airports (asal)
   │          │  │          │  │
   │          │  │          │  └──> airports (tujuan)
@@ -182,7 +182,7 @@ users ──< bookings >── flights >── airports (asal)
 Kolom penting — **pakai nama-nama ini**:
 
 | Tabel | Kolom kunci |
-|---|---|
+| --- | --- |
 | `users` | `role` (`admin`/`customer`), `phone` |
 | `airports` | `code` (IATA), `name`, `city`, `province`, `timezone` |
 | `airlines` | `code`, `name`, `logo` |
@@ -205,7 +205,8 @@ Kolom penting — **pakai nama-nama ini**:
 **Kursi** (`flight_seats.status`): `available` / `locked` / `booked`
 
 **Penerbangan** (`flights.status`):
-```
+
+```text
 scheduled → boarding → departed → landed → arrived
      └──────────┴──→ cancelled   (hanya dari scheduled & boarding)
 ```
@@ -216,7 +217,7 @@ scheduled → boarding → departed → landed → arrived
 ### 4.3 Kode alasan delay (subset IATA)
 
 | Kode | Arti |
-|---|---|
+| --- | --- |
 | 41 | Kerusakan teknis pesawat |
 | 71 | Cuaca di bandara keberangkatan |
 | 89 | Pembatasan di bandara keberangkatan, termasuk ATC |
@@ -229,7 +230,7 @@ Wajib diisi bila ETD mundur dari jadwal. Daftar terpusat di `Flight::DELAY_CODES
 Gunakan konstanta ini, **jangan tulis angkanya langsung**:
 
 | Kebutuhan | Gunakan |
-|---|---|
+| --- | --- |
 | Kunci kursi 15 menit | `Booking::LOCK_MINUTES` |
 | Batas penjualan 30 menit sebelum berangkat | `Flight::MIN_LEAD_MINUTES` |
 | Maks kursi per transaksi | `BookingService::MAX_SEATS_PER_BOOKING` |
@@ -245,7 +246,7 @@ Gunakan konstanta ini, **jangan tulis angkanya langsung**:
 Perubahan status booking **hanya** di `app/Services/BookingService.php`:
 
 | Method | Fungsi |
-|---|---|
+| --- | --- |
 | `checkout()` | Kunci kursi + buat booking + payment |
 | `releaseIfExpired()` | Lazy expiry satu booking |
 | `sweepStaleLocks()` | Lepas semua kunci yang habis |
@@ -273,7 +274,7 @@ Bila ada perubahan status baru, **wajib** menambahkan audit log (lihat `app/Trai
 
 ### 4.8 Rute nyata (bukan yang di dokumen lama)
 
-```
+```text
 /                        landing (tamu); user login → /beranda
 /beranda                 form pencarian
 /flights                 hasil pencarian
@@ -315,7 +316,7 @@ Akun demo: `admin@jaksabee.com` / `user@jaksabee.com`, password `password`.
 ## 5. Yang TIDAK boleh dilakukan
 
 | Larangan | Alasan |
-|---|---|
+| --- | --- |
 | Push langsung ke `main` | Semua wajib lewat branch + PR |
 | `migrate:fresh` / `db:wipe` di database bersama | Menghapus data semua orang |
 | Migrasi untuk rename kolom | Merusak relasi; nama kolom dibekukan |
