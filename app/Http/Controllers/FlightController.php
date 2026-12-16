@@ -6,7 +6,10 @@ use App\Models\Airport;
 use App\Models\Flight;
 use App\Models\FlightSeat;
 use App\Services\BookingService;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class FlightController extends Controller
@@ -73,7 +76,7 @@ class FlightController extends Controller
             .'where flight_seats.flight_id = flights.id '
             .'and (flight_seats.status = ? or (flight_seats.status = ? and (flight_seats.locked_until is null or flight_seats.locked_until <= ?)))';
 
-        $flights = Flight::with(['airline', 'originAirport', 'destinationAirport'])
+        $baseQuery = Flight::with(['airline', 'originAirport', 'destinationAirport'])
             ->select('flights.*')
             ->selectRaw("({$seatableSql}) as available_seats", [
                 FlightSeat::STATUS_AVAILABLE,
@@ -82,14 +85,60 @@ class FlightController extends Controller
             ])
             ->where('origin_airport_id', $origin->id)
             ->where('destination_airport_id', $destination->id)
+            ->sellable();
+
+        $flights = (clone $baseQuery)
             ->whereDate('departure_time', $data['date'])
-            ->sellable()
             ->orderBy($sort === 'price' ? 'price' : 'departure_time', 'asc')
             ->get()
             // Filter penjualan masih buka (departure_time = waktu lokal bandara)
             // dan kursi cukup untuk jumlah penumpang.
-            ->filter(fn (Flight $f) => $f->isSellable() && (int) $f->available_seats >= $passengers)
+            ->filter(fn (Flight $f) => $f->isSellable() && $f->available_seats >= $passengers)
             ->values();
+
+        // Cari tahu kenapa hasil kosong, supaya pesan dan saran yang tampil
+        // sesuai penyebabnya (bukan selalu "30 menit terakhir").
+        $emptyReason = null;
+        $alternativeDates = collect();
+        $popularRoutes = collect();
+
+        if ($flights->isEmpty()) {
+            $routeQuery = Flight::where('origin_airport_id', $origin->id)
+                ->where('destination_airport_id', $destination->id);
+
+            if (! (clone $routeQuery)->exists()) {
+                // Rute ini belum ada di data demo sama sekali.
+                $emptyReason = 'route';
+                $popularRoutes = $this->popularRoutes();
+            } elseif ((clone $routeQuery)->whereDate('departure_time', $data['date'])->doesntExist()) {
+                // Rute ada, tetapi tidak ada jadwal pada tanggal yang dipilih.
+                $emptyReason = 'date';
+            } elseif ((clone $routeQuery)
+                ->where('status', Flight::STATUS_SCHEDULED)
+                ->whereDate('departure_time', $data['date'])
+                ->doesntExist()) {
+                // Jadwal ada, tetapi statusnya bukan scheduled (mis. dibatalkan).
+                $emptyReason = 'not_scheduled';
+            } else {
+                // Jadwal masih scheduled, jadi penyebabnya batas waktu penjualan
+                // atau kursi yang tersisa kurang untuk jumlah penumpang.
+                $candidates = (clone $baseQuery)
+                    ->whereDate('departure_time', $data['date'])
+                    ->get();
+
+                $emptyReason = $candidates->contains(fn (Flight $f) => $f->isSellable())
+                    ? 'seats'
+                    : 'cutoff';
+            }
+
+            if (in_array($emptyReason, ['date', 'seats', 'not_scheduled'], true)) {
+                $alternativeDates = $this->alternativeDates(
+                    $baseQuery,
+                    Carbon::parse($data['date']),
+                    $passengers
+                );
+            }
+        }
 
         return view('flights.search', [
             'flights' => $flights,
@@ -98,6 +147,53 @@ class FlightController extends Controller
             'data' => $data,
             'passengers' => $passengers,
             'sort' => $sort,
+            'emptyReason' => $emptyReason,
+            'alternativeDates' => $alternativeDates,
+            'popularRoutes' => $popularRoutes,
         ]);
+    }
+
+    /**
+     * Tanggal terdekat yang masih punya kursi cukup untuk rute yang sama.
+     *
+     * @param  Builder<Flight>  $baseQuery
+     * @return Collection<int, array{date: string, price: int}>
+     */
+    private function alternativeDates(Builder $baseQuery, Carbon $selectedDate, int $passengers): Collection
+    {
+        return (clone $baseQuery)
+            ->whereDate('departure_time', '>=', $selectedDate->copy()->subDays(3)->toDateString())
+            ->whereDate('departure_time', '<=', $selectedDate->copy()->addDays(7)->toDateString())
+            ->whereDate('departure_time', '!=', $selectedDate->toDateString())
+            ->orderBy('departure_time')
+            ->get()
+            ->filter(fn (Flight $f) => $f->isSellable() && $f->available_seats >= $passengers)
+            ->groupBy(fn (Flight $f) => Carbon::parse($f->departure_time)->toDateString())
+            ->map(fn (Collection $group, string $date) => [
+                'date' => $date,
+                'price' => (int) $group->min('price'),
+            ])
+            ->take(4)
+            ->values();
+    }
+
+    /**
+     * Rute yang punya jadwal terdekat, dipakai sebagai saran saat rute
+     * yang dicari belum tersedia di data demo.
+     *
+     * @return Collection<int, Flight>
+     */
+    private function popularRoutes(): Collection
+    {
+        return Flight::with(['originAirport', 'destinationAirport'])
+            ->select('origin_airport_id', 'destination_airport_id')
+            ->selectRaw('MIN(departure_time) as next_departure')
+            ->where('status', Flight::STATUS_SCHEDULED)
+            ->whereDate('departure_time', '>=', now()->addDay()->toDateString())
+            ->whereDate('departure_time', '<=', now()->addDays(7)->toDateString())
+            ->groupBy('origin_airport_id', 'destination_airport_id')
+            ->orderBy('next_departure')
+            ->limit(4)
+            ->get();
     }
 }

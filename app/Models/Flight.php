@@ -10,6 +10,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property-read int $available_seats Kursi yang masih bisa dipilih. Hanya terisi
+ *                                     pada query pencarian (alias selectRaw), bukan kolom tabel.
+ */
 class Flight extends Model
 {
     /** Penjualan ditutup berapa menit sebelum keberangkatan. */
