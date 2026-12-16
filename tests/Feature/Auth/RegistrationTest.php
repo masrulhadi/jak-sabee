@@ -16,6 +16,16 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_registration_screen_includes_csrf_protection_and_password_confirmation(): void
+    {
+        $response = $this->get('/register');
+
+        $response->assertStatus(200);
+        $response->assertSee('name="_token"', false);
+        $response->assertSee('name="password_confirmation"', false);
+        $response->assertSee('autocomplete="new-password"', false);
+    }
+
     public function test_new_users_can_register(): void
     {
         $response = $this->post('/register', [
