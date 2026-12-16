@@ -23,8 +23,8 @@ Kalau tugasmu **tidak ada** di tabel, berhenti dan tanya. Jangan mengarang area 
 | Denah kursi & seat locking | `BookingService.php` (`checkout`, `sweepStaleLocks`), `app/Models/FlightSeat.php` | `resources/views/bookings/create.blade.php`, `BookingService.php` | `BookingFlowTest.php` | Skema `flight_seats` |
 | Form penumpang (NIK, gelar) | `BookingService::TITLES`, `MAX_SEATS_PER_BOOKING`, `app/Models/Passenger.php` | `resources/views/bookings/create.blade.php` | `BookingFlowTest.php` | Aturan validasi NIK 16 digit (ada di controller/service) |
 | Pencarian & filter penerbangan | `app/Http/Controllers/FlightController.php`, `resources/views/flights/home.blade.php`, `search.blade.php` | View + query di `FlightController` | `FlightZoneTest.php` | `flights` migrasi |
-| Pembayaran simulasi (VA/QRIS) | `PaymentController.php`, `app/Models/Payment.php` (`METHODS`) | `resources/views/payments/*` | `BookingFlowTest.php` | Perhitungan nomor VA (dihitung dari `transaction_id`) |
-| E-Ticket & riwayat pesanan | `resources/views/bookings/ticket.blade.php`, `index.blade.php` | View + `BookingController::ticket/index` | `BookingFlowTest.php` | Cek kepemilikan `isOwnedBy()` |
+| Pembayaran simulasi (VA/QRIS) | `PaymentController.php`, `app/Models/Payment.php` (`METHODS`) | `resources/views/payments/*` | `BookingFlowTest.php` | Perhitungan nomor VA (dihitung dari `transaction_id`); QRIS tetap simulasi |
+| E-Ticket & riwayat pesanan | `resources/views/bookings/ticket.blade.php`, `index.blade.php` | View + `BookingController::ticket/index` | `BookingFlowTest.php` | Cek kepemilikan `isOwnedBy()`; QR tiket masih placeholder teks |
 | Landing & beranda | `resources/views/welcome.blade.php`, `flights/home.blade.php`, `routes/web.php` | View saja | `AdminSmokeTest.php` (rute publik) | Rute di `routes/web.php` |
 | Admin: bandara | `app/Http/Controllers/Admin/AirportController.php`, `app/Models/Airport.php` (`TZ_*`) | Controller admin + `resources/views/admin/airports/*` | `AirportTimezoneFormTest.php`, `AdminHardeningTest.php` | `airports` migrasi |
 | Admin: maskapai | `Admin/AirlineController.php`, `app/Models/Airline.php` | Controller admin + `resources/views/admin/airlines/*` | `AdminSmokeTest.php` | `airlines` migrasi |
@@ -69,7 +69,7 @@ Baca `docs/04-workflow-end-to-end.md` untuk detail alurnya.
 
 ```powershell
 composer verify          # format + analisis statis + semua test (wajib sebelum PR)
-composer test            # semua test saja (93+ test)
+composer test            # semua test saja (99+ test)
 composer test:booking    # BookingFlowTest + FlightLifecycleTest
 composer test:admin      # semua test berawalan Admin
 composer lint            # Pint, perbaiki format otomatis
@@ -81,6 +81,7 @@ composer lint            # Pint, perbaiki format otomatis
    `status` (bukan `is_available`), `transaction_id` (bukan `order_id`).
    Lihat `AGENTS.md` §4.1.
 2. **Status di luar service.** Menulis `$booking->status = 'paid'` di controller
-   akan membuat audit log bolong. Semua perubahan status lewat `BookingService`.
+   akan membuat audit log bolong. Semua perubahan status **booking** lewat `BookingService`.
+   Transisi status penerbangan lewat `Flight::transitionTo()` dan belum diaudit.
 3. **Zona waktu.** `departure_time` adalah jam dinding lokal bandara. Untuk
    membandingkan dengan `now()`, pakai `departureTimeUtc()` / `arrivalTimeUtc()`.

@@ -15,6 +15,8 @@ Aplikasi web untuk memesan tiket pesawat domestik *one-way*: cari jadwal, pilih 
 
 > [!NOTE]
 > Pembayaran hanya **simulasi** (meniru Midtrans Snap). Tidak ada uang atau *payment gateway* asli.
+> QRIS hanya pilihan metode simulasi. QR di halaman pembayaran dan E-Ticket adalah **placeholder teks**,
+> belum berupa QR yang bisa dipindai.
 
 | Saya ingin… | Baca bagian |
 | :--- | :--- |
@@ -33,9 +35,9 @@ Panduan untuk **Windows + Laragon**.
 
 | Kebutuhan | Versi | Keterangan |
 | :--- | :--- | :--- |
-| PHP | **8.4.1+** | Dituntut oleh paket di `composer.lock`. CI memakai 8.5 |
+| PHP | **8.4.1+** | `composer.json` menulis `^8.3`, tetapi paket Symfony di `composer.lock` menuntut `>=8.4.1`. CI memakai 8.5 |
 | Composer | 2.x | |
-| Node.js | **22.13+** | |
+| Node.js | **22.12+** | Mengikuti engine Vite 8 dan laravel-vite-plugin: `^20.19.0 \|\| >=22.12.0` |
 | MySQL | 8 | Bawaan Laragon |
 
 ### Instalasi pertama
@@ -183,7 +185,13 @@ Daftar lengkap: `php artisan route:list --except-vendor`.
 
 ## 🗺 Peta Kode
 
-**Stack:** Laravel 13, Blade, Alpine.js, Tailwind CSS 3, Vite, MySQL 8. Test memakai SQLite `:memory:`.
+**Stack:** Laravel 13, Blade, Alpine.js, Tailwind CSS 3 (via PostCSS), Vite 8, MySQL 8.
+Test memakai SQLite `:memory:`.
+
+> [!NOTE]
+> Paket `@tailwindcss/vite` v4 ada di `package.json`, tetapi **belum dipakai** di
+> `vite.config.js`. Build saat ini memakai Tailwind CSS 3 + PostCSS. Jangan upgrade ke
+> Tailwind v4 atau menghapus paket itu tanpa migrasi dan `npm run build` yang lulus.
 
 ```text
 app/

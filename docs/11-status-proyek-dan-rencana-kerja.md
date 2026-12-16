@@ -1,7 +1,13 @@
 # Status Proyek & Rencana Kerja Berikutnya
 
-> **Dokumen ini menggambarkan kondisi kode `main` yang SEBENARNYA**, bukan rancangan.
-> Terakhir diperbarui: 11 Desember 2026 · Commit `1a8752f` · **93 test lolos**.
+> **Dokumen status aktif.** Isinya diverifikasi terhadap kode `main` commit `1a8dae4`
+> pada **16 Desember 2026**. Sumber kebenaran tetap kode, migrasi, rute, view, dan test —
+> bukan dokumen rancangan lama.
+>
+> **Baseline verifikasi terakhir (16 Desember 2026):** `composer verify` lulus —
+> Pint passed, PHPStan 0 error, PHPUnit **99 test / 294 assertion**.
+> `npm run build` juga lulus dengan Vite 8.4.2.
+> Jangan mengklaim angka lain tanpa menjalankan perintahnya sendiri.
 
 ## Cara membaca dokumen ini
 
@@ -13,12 +19,15 @@ Setiap baris punya satu status:
 | 🟡 **Parsial** | Sebagian jalan, masih ada yang kurang |
 | ⬜ **Belum** | Belum ada sama sekali |
 | 🔵 **Tambahan** | Tidak ada di docs lama, tapi sudah dikerjakan |
+| 📦 **Historis** | Rancangan lama; jangan dipakai sebagai spesifikasi aktif |
 
 ---
 
 ## 1. Ringkasan: apa yang sudah selesai
 
-**Inti aplikasi sudah jalan end-to-end.** Pencarian → pilih kursi → checkout → bayar → E-Ticket semuanya bisa dicoba sekarang.
+**Inti aplikasi sudah jalan end-to-end.** Pencarian → pilih kursi → checkout → bayar → E-Ticket
+semuanya bisa dicoba sekarang. Beberapa hal yang sering dikira "belum ada" ternyata sudah ada;
+lihat bagian 4.
 
 | Area | Kondisi |
 |---|---|
@@ -26,204 +35,155 @@ Setiap baris punya satu status:
 | Master data (bandara, maskapai, jadwal) | ✅ Selesai |
 | Pencarian + filter | ✅ Selesai |
 | Pemilihan kursi + locking 15 menit | ✅ Selesai |
-| Checkout anti double-booking | ✅ Selesai |
-| Simulator pembayaran VA/QRIS | ✅ Selesai |
-| E-Ticket + riwayat + batal | ✅ Selesai |
-| Admin dashboard + manifest | ✅ Selesai |
-| Siklus status penerbangan + delay | ✅ Selesai (tambahan) |
-| Audit log booking | ✅ Selesai (tambahan) |
+| Checkout anti double-booking | ✅ Implementasi memakai transaksi + `lockForUpdate()`; uji konkurensi nyata masih backlog |
+| Simulator pembayaran VA/QRIS | ✅ Selesai — **simulasi**, bukan payment gateway asli |
+| E-Ticket + riwayat + batal | ✅ Selesai — QR E-Ticket masih placeholder teks |
+| Admin dashboard + manifest | ✅ Selesai — dashboard menampilkan **8 transaksi terbaru** |
+| Kontrol status & delay penerbangan di UI admin | ✅ Selesai — kontrol status di halaman detail, ETD/ETA/kode delay di form edit |
+| Audit log booking | ✅ Selesai — **hanya alur booking**; transisi status penerbangan belum diaudit |
+| Zona waktu bandara | ✅ Selesai untuk durasi & penjualan; validasi ETD/ETA lintas zona masih backlog |
 
 ---
 
-## 2. Perbandingan detail: docs vs kode
+## 2. Perbandingan detail: rancangan vs kode
 
-### 2.1 Basis data
+### 2.1 Basis data — 8 tabel
 
-| Docs bilang | Kode nyata | Status | Aksi |
-|---|---|---|---|
-| 7 tabel | **8 tabel** (`users`, `airports`, `airlines`, `flights`, `flight_seats`, `bookings`, `passengers`, `payments`) | ✅ | Docs `03` sudah mencatat keraguan ini; **mulai sekarang tulis 8 tabel** |
-| `airports.iata_code` | `airports.code` | ⚠️ beda nama | **Pakai `code`.** Jangan membuat migrasi rename |
-| `flights.base_price` | `flights.price` | ⚠️ beda nama | **Pakai `price`** |
-| `flights.origin_id` / `dest_id` | `origin_airport_id` / `destination_airport_id` | ⚠️ beda nama | **Pakai yang panjang** |
-| `flight_seats.is_available` (bool) | `flight_seats.status` (`available/locked/booked`) | ⚠️ beda model | **Pakai `status`.** Boolean tidak bisa membedakan terkunci vs terjual |
-| `flight_seats.class` | `seat_class` | ⚠️ beda nama | Pakai `seat_class` |
-| `payments.trans_status` | `payments.status` | ⚠️ beda nama | Pakai `status` |
-| `payments.order_id` | `transaction_id` | ⚠️ beda nama | Pakai `transaction_id` |
-| `payments.payment_type` + `bank` + `va_num` | `payment_method` saja | ⚠️ lebih ringkas | Nomor VA **dihitung** dari `transaction_id`, tidak disimpan |
-| — | `timezone` di `airports` | 🔵 tambahan | WIB/WITA/WIT |
-| — | `etd`, `eta`, `delay_code` di `flights` | 🔵 tambahan | Delay tracking |
-| **38 bandara** | **178 bandara, 38 provinsi** | ✅ lebih lengkap | Semua provinsi terwakili |
-| 6 maskapai (GA, ID, JT, QG, QZ, IU) | 6 maskapai, kode sama | ✅ | — |
+| Hal | Kenyataan di kode | Catatan |
+|---|---|---|
+| Jumlah tabel inti | **8 tabel**: `users`, `airports`, `airlines`, `flights`, `flight_seats`, `bookings`, `passengers`, `payments` | Klaim "7 tabel" hanya ada di dokumen rancangan historis |
+| Kode bandara | `airports.code` | Bukan `iata_code` |
+| Harga penerbangan | `flights.price` | Bukan `base_price` |
+| Rute penerbangan | `origin_airport_id` / `destination_airport_id` | Bukan `origin_id` / `dest_id` |
+| Status kursi | `flight_seats.status` (`available`/`locked`/`booked`) | Bukan `is_available` |
+| ID transaksi pembayaran | `payments.transaction_id` | Bukan `order_id` |
+| Status pembayaran | `pending` → `settlement` / `expire` / `cancel` | Mengikuti kode layanan, bukan komentar migrasi lama |
+| Metode pembayaran | `va_bca`, `va_bni`, `va_mandiri`, `qris` | Lihat `Payment::METHODS` |
+| Zona waktu | Nilai IANA: `Asia/Jakarta`, `Asia/Makassar`, `Asia/Jayapura` | Label tampilan: WIB / WITA / WIT |
+| Data demo | **178 bandara** di **38 provinsi**, 6 maskapai | Dihitung dari `AirportSeeder` dan `AirlineSeeder` |
 
-> 📌 **ATURAN PALING PENTING UNTUK TIM:**
-> ERD di `docs/03` dan dokumentasi utama **BELUM diperbarui** ke nama kolom nyata.
-> **Kode adalah sumber kebenaran.** Bila ragu, jalankan `php artisan migrate:status` atau lihat file migrasi.
-> **Jangan** membuat migrasi untuk "memperbaiki" nama kolom agar cocok dengan docs lama — itu akan merusak semuanya.
+Rincian relasi dan daftar nama kolom ada di `docs/03-arsitektur-database.md`.
+Dokumen `01-mindmap-proyek.md` dan `dokumentasi_proyek_laravel_sistem_pemesanan_tiket_pesawat.md`
+sudah diberi label **rancangan historis** dan tidak boleh dipakai sebagai skema aktif.
 
-### 2.2 Alur pemesanan
+### 2.2 Rute aktif
 
-| Fitur | Docs | Kode | Catatan |
-|---|---|---|---|
-| Landing + beranda | ✅ | ✅ | `/` = landing tamu, `/beranda` = pencarian |
-| Dropdown 38 bandara + swap Alpine | ✅ | ✅ | Swap ada di `flights/home.blade.php` |
-| Filter harga/jam | ✅ | ✅ | `sort=price` / `sort=departure` |
-| Wajib login sebelum pilih tiket | ✅ | ✅ | Grup rute middleware `auth` + `verified` |
-| **Rute form booking** | `/booking/create` | **`/booking/{flight}`** | ⚠️ beda rute |
-| Pilihan kursi 1A–10F | ✅ | ✅ | Auto-generate, maks 60 kursi |
-| Input NIK | ✅ | ✅ | **Wajib 16 digit** (lihat 2.4) |
-| Gelar Tuan/Nyonya/Nona | ❌ tidak ada di docs | ✅ ada di kode | 🔵 tambahan |
-| Seat locking 15 menit | ✅ | ✅ | `Booking::LOCK_MINUTES = 15` |
-| **Rute payment** | `/payment/snap/{token}` | **`/payment/{booking}`** | ⚠️ beda: pakai ID booking, bukan token |
-| **Rute instruksi** | `/payment/instruction/{token}` | **`/payment/{booking}/instruction`** | ⚠️ beda |
-| Metode VA/QRIS | ✅ | ✅ | BCA, BNI, Mandiri VA + QRIS |
-| Simulasi sukses/gagal | ✅ | ✅ | `/payment/{id}/success` & `/failure` |
-| E-Ticket | ✅ | ✅ | `/booking/{id}/ticket` |
-| Riwayat pesanan | ✅ | ✅ | `/my-bookings` |
-| **Batal mandiri** | ❌ tidak ada di docs | ✅ ada | 🔵 `POST /booking/{id}/cancel` |
+Rute di bawah adalah yang benar-benar terdaftar di `routes/web.php` (dicek juga dengan
+`php artisan route:list --except-vendor`).
 
-### 2.3 E-Ticket — yang masih kurang
-
-| Elemen wireframe | Kondisi |
+| Rute | Fungsi |
 |---|---|
-| Status PAID, maskapai, PNR, rute, jam, tanggal | ✅ Ada |
-| Nama penumpang + nomor kursi | ✅ Ada |
-| Tombol cetak `window.print()` | ✅ Ada |
-| **QR Code sungguhan** | ⬜ **Belum** — sekarang hanya kotak berisi teks "QR Code / Simulasi" |
-| **Cetak PDF** | ⬜ **Belum** — hanya print browser (sesuai mind map, ini memang acceptable) |
+| `/` | Landing tamu; user yang sudah login diarahkan ke `/beranda` |
+| `/beranda` | Form pencarian |
+| `/flights` | Hasil pencarian |
+| `GET /booking/{flight}` | Form penumpang + pilih kursi |
+| `POST /booking/{flight}` | Checkout dan kunci kursi |
+| `/my-bookings` | Riwayat pesanan milik user |
+| `GET /booking/{booking}/ticket` | E-Ticket (hanya booking lunas) |
+| `POST /booking/{booking}/cancel` | Batalkan booking pending milik sendiri |
+| `GET /payment/{booking}` | Pilih metode pembayaran |
+| `POST /payment/{booking}/method` | Simpan metode pilihan |
+| `GET /payment/{booking}/instruction` | Instruksi + panel simulator |
+| `POST /payment/{booking}/success` | Simulasi bayar sukses |
+| `POST /payment/{booking}/failure` | Simulasi gagal/expire |
+| `/admin/*` | Area admin (middleware `auth` + `AdminMiddleware`) |
 
-### 2.4 Yang perlu diputuskan, bukan sekadar dikerjakan
+Rute lama yang **tidak ada** dan tidak boleh ditulis sebagai rute aktif:
+`/booking/create`, `/payment/snap/{token}`, `/payment/instruction/{token}`.
 
-**a) NIK vs Paspor.** Docs menyebut "NIK/Paspor", tapi kode **hanya menerima NIK 16 digit** (`'digits:16'`). Untuk demo domestik ini **benar dan cukup**. Jangan ubah kecuali ada kebutuhan nyata.
+### 2.3 Area admin — kondisi nyata
 
-**b) Status `cancelled` booking.** Docs tidak menyebut pembatalan oleh customer. Kode punya ini sudah jalan. **Biarkan** — ini fitur tambahan yang sehat dan sudah punya audit log. Yang belum ada: refund. Itu masuk Tier 2 (lihat bagian 5).
+| Hal | Kondisi |
+|---|---|
+| Dashboard | Menampilkan statistik dan **8 transaksi terbaru** dari database (`limit(8)`), dengan tautan ke manifes |
+| Kontrol status penerbangan | Ada di **halaman detail** (`admin/flights/show`), hanya menampilkan transisi yang sah dari `Flight::TRANSITIONS` |
+| Form edit penerbangan | Sudah punya field `etd`, `eta`, dan `delay_code`; validasi kode delay ada di controller |
+| Daftar penerbangan | Sudah punya tautan **Detail** menuju halaman kontrol status |
+| Halaman monitoring transaksi berfilter status | ⬜ Belum ada. Dashboard hanya menampilkan 8 transaksi terbaru; halaman daftar booking dengan filter status belum dibuat. Catat sebagai kandidat, bukan pekerjaan wajib |
 
-### 2.5 Standar teknis wajib (`docs/10`)
+### 2.4 QRIS dan QR E-Ticket — dua hal berbeda
 
-| Wajib | Kode | Status |
-|---|---|---|
-| `DB::transaction()` + `lockForUpdate()` | `BookingService::checkout()` baris 62–68 | ✅ |
-| Validasi kepemilikan | `isOwnedBy()` → 403 | ✅ (lebih aman dari contoh docs) |
-| Lazy expiry `now()->greaterThan($expires_at)` | `Booking::hasTimedOut()` | ✅ |
-| Booking expired → kursi dilepas | `releaseIfExpired()` + `sweepStaleLocks()` | ✅ (lebih lengkap: juga lepas kunci basi) |
+| Hal | Kenyataan |
+|---|---|
+| QRIS | Hanya **metode pembayaran simulasi**. Halaman instruksi menampilkan kotak teks "QR Code / Simulasi"; tidak ada QR pembayaran yang dibuat, dipindai, atau dikirim ke gateway |
+| QR E-Ticket | Hanya **placeholder teks** berisi "QR Code / Simulasi" dan kode booking. Tidak bisa dipindai |
+| QR sungguhan | ⬜ **Belum** — tetap backlog prioritas 1 untuk demo |
+| Pembayaran asli | ⬜ Tidak ada. Seluruh alur VA/QRIS adalah simulator lokal |
 
-**Tidak ada yang kurang dari standar wajib.** Keempatnya sudah terpenuhi.
+### 2.5 Audit log
 
-### 2.6 Pembagian tugas (`docs/02`) — sudah tidak relevan apa adanya
+Audit log tersedia untuk alur booking melalui `BookingService` dan `LogsAudit`:
 
-Docs membagi per halaman. Kenyataannya, semuanya sudah dikerjakan oleh backend dan **frontend sudah jadi** (Blade). Jadi bila teman Anda mengikuti pembagian docs apa adanya, **mereka akan mengerjakan ulang yang sudah ada.**
+- `booking.checkout`
+- `booking.paid`
+- `booking.expired`
+- `booking.payment_failed`
+- `booking.cancelled`
+- `seats.stale_released`
 
-Lihat **bagian 4** untuk pembagian ulang.
+**Jangan klaim "semua perubahan status diaudit".** Transisi status penerbangan melalui
+`Flight::transitionTo()` belum menulis audit setara. Itu backlog, bukan fitur yang sudah ada.
+
+### 2.6 Toolchain — versi yang benar
+
+| Komponen | Versi / fakta |
+|---|---|
+| PHP | `composer.json` menulis `^8.3`, tetapi paket Symfony di `composer.lock` menuntut `>=8.4.1`. **Minimal efektif: PHP 8.4.1** |
+| PHP di CI | **8.5** (`.github/workflows/ci.yml`) |
+| PHP lokal yang dipakai verifikasi | 8.5.12 |
+| Laravel | 13.47.0 (`composer.lock`) |
+| PHPUnit | 12.5.x |
+| Node.js | `^20.19.0 || >=22.12.0` (engine Vite 8 & laravel-vite-plugin 3). README memakai 22.12+ |
+| Vite | 8.4.2 |
+| Tailwind CSS aktif | **3.4.19 via PostCSS** (`postcss.config.js` + `tailwind.config.js`) |
+| `@tailwindcss/vite` | 4.3.5 terpasang di `package.json`, tetapi **belum dipakai** di `vite.config.js` |
+| Database | MySQL 8 untuk aplikasi; test memakai SQLite `:memory:` |
+
+> **Jangan upgrade Tailwind ke v4 atau menghapus `@tailwindcss/vite` tanpa migrasi dan
+> `npm run build` yang lulus.** Saat ini build masih memakai jalur Tailwind v3 + PostCSS.
 
 ---
 
-## 3. Perubahan yang WAJIB diketahui tim sebelum ngoding
+## 3. Backlog aktif
 
-### 3.1 Total test
+Ini daftar pekerjaan yang **belum selesai** dan sudah diverifikasi di kode. Jangan menandainya
+"sudah diperbaiki" sebelum ada perubahan kode + test.
 
-**93 test lolos, 258 assertion.** Jangan merge PR yang menurunkan jumlah ini.
-
-```powershell
-vendor\bin\phpunit --colors=never
-```
-
-### 3.2 Aturan database
-
-- `migrate:fresh --seed` **hanya** di database lokal sendiri. **JANGAN** di DB bersama.
-- Test berjalan di SQLite `:memory:` — **tidak pernah** menyentuh MySQL.
-- Migrasi harus **aditif**, **bisa rollback**, **aman untuk data lama**.
-
-### 3.3 Status penerbangan
-
-Status sah **hanya**: `scheduled`, `boarding`, `departed`, `landed`, `arrived`, `cancelled`.
-
-> ⚠️ **`delayed` sudah DIHAPUS dari status.** Delay sekarang disimpan di kolom `etd` (beda dari jadwal). Kode lama atau dokumentasi yang memakai `status = 'delayed'` **akan salah**. Transisi divalidasi di `Flight::transitionTo()` — jangan bypass model.
-
-### 3.4 Bahasa dan gaya kode
-
-- Komentar dan pesan error berbahasa **Indonesia**.
-- Pakai `Auth::user()` / `Auth::id()`, **bukan** `auth()->check()` (static analyzer false positive).
-- Hindari sintaks SQL spesifik DB. Pakai Eloquent/Query Builder.
-
----
-
-## 4. Rencana kerja tim (mulai besok)
-
-Semua modul **inti sudah jalan**. Fokus sekarang bukan "membangun dari nol", tapi **melengkapi celah** berikut.
-
-### 🔴 Prioritas 1 — wajib untuk demo yang meyakinkan
-
-| # | Tugas | Pemilik disarankan | File terkait | Branch | Status |
-|---|---|---|---|---|---|
-| 1 | **QR Code sungguhan di E-Ticket** | Frontend 1 | `resources/views/bookings/ticket.blade.php` | `feat/qr-code-eticket` | ⬜ |
-| 2 | **QA matrix race condition** (2 tab) | QA | — | `test/race-condition` | ⬜ |
-| 3 | **QA skenario expiry 15 menit** | QA | — | `test/expiry-scenario` | ⬜ |
-| 4 | **Update ERD + slide PPT ke 8 tabel & nama kolom nyata** | QA | `docs/03` | `docs/update-erd` | ⬜ |
-
-#### Detail Tugas 1 — QR Code
-
-Sekarang tiket hanya menampilkan teks. Untuk demo yang meyakinkan, QR harus bisa **dipindai**.
-
-- **Pilihan A (tanpa dependency PHP):** pakai `qrcode.js` di sisi browser (vanilla JS, render ke `<canvas>`). Isi QR = `booking_code`. **Paling ringan** untuk fase ini.
-- **Pilihan B:** pakai library PHP seperti `simplesoftwareio/simple-qrcode`. Butuh `composer require` → **dependency baru**, perlu izin ketua.
-
-> ⚠️ **Keputusan yang perlu diambil ketua:** Pilihan A atau B? Saya sarankan **A** untuk sekarang.
-
-### 🟠 Prioritas 2 — melengkapi backend yang sudah ada
-
-| # | Tugas | Pemilik | Branch | Catatan |
+| # | Prioritas | Temuan | Bukti di kode | Dampak |
 |---|---|---|---|---|
-| 5 | **Tombol ubah status penerbangan di UI admin** | Frontend 2 | `feat/admin-flight-status-ui` | Endpoint `PATCH /admin/flights/{id}/status` **sudah jadi**. Tinggal dropdown di `admin/flights/index.blade.php` atau `show.blade.php` |
-| 6 | **Field ETD/ETA/kode delay di form edit flight** | Frontend 2 | `feat/admin-delay-form` | Validasi backend **sudah jadi**. Field form **belum** — admin belum bisa isi delay dari UI |
-| 7 | **Halaman monitoring transaksi** | Frontend 2 / Backend 1 | `feat/admin-transactions` | Docs minta "monitoring transaksi". Sekarang hanya dashboard angka. Belum ada daftar booking dengan filter status |
-
-> ⚠️ Poin 5 dan 6 adalah **celah fungsional nyata**: backend siap tapi admin belum bisa memakainya dari UI.
-
-### 🟡 Prioritas 3 — perbaikan kualitas
-
-| # | Tugas | Catatan |
-|---|---|---|
-| 8 | **Rate limit login** | Belum ada. `throttle` middleware sederhana sudah cukup |
-| 9 | **Test race condition sungguhan** | Sekarang diuji logika, belum concurrency multi-proses |
-| 10 | **Review `AirportController::destroy`** | Sudah dijaga, tapi perlu dipastikan juga tidak ada flight dgn status apa pun |
-
-### 🔵 Fase berikutnya — TIDAK dikerjakan sekarang
-
-Sesuai roadmap yang sudah ditetapkan, **jangan mulai** sebelum Fase 1 di atas selesai:
-
-- **Tier 1:** check-in (H-1 sampai 2 jam), boarding pass PDF + QR, gate, boarding time.
-- **Tier 2:** fare class, refund/reschedule, overbooking (**wajib diskusi ketua dulu** — bentrok dengan pemilihan kursi), notifikasi.
-- **Tier 3 dan di luar cakupan** (GDS, ATC, crew management penuh, dst.) — abaikan.
+| 1 | 🔴 P1 | QR E-Ticket sungguhan | `resources/views/bookings/ticket.blade.php` hanya berisi kotak teks | E-Ticket belum bisa dipindai saat demo |
+| 2 | 🔴 P1 | Uji anti-double-booking belum membuktikan konkurensi nyata | `BookingFlowTest::test_seat_cannot_be_double_booked()` memanggil checkout dua kali berurutan, bukan dua proses paralel | Race condition nyata belum terbukti; implementasi `lockForUpdate()` tetap dipertahankan |
+| 3 | 🔴 P1 | QA skenario expiry 15 menit | Test yang ada memanipulasi `expires_at`, bukan menunggu waktu nyata | Perilaku batas waktu di browser/demo belum diuji end-to-end |
+| 4 | 🔴 P1 | Perubahan penerbangan setelah booking `paid` ikut mengubah data tiket yang sudah terbit | `Admin\FlightController::update()` mengubah nomor, rute, jadwal, dan harga meski ada booking paid; `ticket.blade.php` membaca relasi `booking->flight` secara langsung | Tiket lama bisa menampilkan rute/jam/nomor yang berbeda dari saat dibeli; tidak ada snapshot |
+| 5 | 🔴 P1 | Hapus/regenerasi kursi bisa ditolak foreign key saat ada booking non-paid | `update()` hanya menjaga booking `paid` sebelum `seats()->delete()`; `destroy()` juga hanya mengecek `paid`. Padahal `passengers.flight_seat_id` dan `bookings.flight_id` memakai `restrictOnDelete` | Admin bisa mendapat error saat menghapus/mengubah kapasitas penerbangan yang masih punya booking pending/expired/cancelled |
+| 6 | 🟠 P2 | Validasi ETD/ETA belum memperhitungkan zona waktu | `FlightController::validateDelay()` memakai `Carbon::parse()` tanpa zona bandara; `validateArrivalAfterDeparture()` sudah memakai zona | Penerbangan lintas zona bisa ditolak/diterima secara keliru saat mengisi delay |
+| 7 | 🟠 P2 | Aturan harga nol tidak konsisten | Form admin menerima `price` dengan `min:0`; `BookingService::checkout()` menolak `price <= 0` | Admin bisa menyimpan jadwal yang tidak mungkin dijual; error baru muncul saat customer checkout |
+| 8 | 🟠 P2 | Transisi status penerbangan belum diaudit | `Flight::transitionTo()` tidak memanggil `LogsAudit` | Riwayat perubahan status operasional tidak setara dengan audit booking |
+| 9 | 🟠 P2 | Halaman monitoring transaksi berfilter status | Tidak ada rute/controller/view daftar booking admin; dashboard hanya 8 transaksi terbaru | Kandidat fitur bila ketua menilai perlu; bukan penghalang demo |
+| 10 | 🟡 P3 | Migrasi Tailwind v4 | `@tailwindcss/vite` v4 terpasang tetapi belum dipakai; build masih Tailwind v3 + PostCSS | Utang toolchain; jangan dikerjakan tanpa migrasi dan build yang lulus |
 
 ---
 
-## 5. Catatan kejujuran tentang kondisi proyek
+## 4. Yang sudah selesai — jangan dikerjakan ulang
 
-### Yang sudah sangat baik
-
-- Inti transaksi aman: anti double-booking benar-benar dikunci di DB.
-- Lazy expiry tanpa cron sudah benar.
-- Audit log sudah ada di semua perubahan status.
-- 93 test menjaga regresi.
-
-### Yang perlu diperbaiki tidak lama lagi
-
-1. **Dokumentasi tidak cocok dengan kode.** ERD masih menyebut nama kolom lama. **Ini risiko terbesar** — anggota baru akan bingung. Mulai dari sini.
-2. **Backend lebih maju dari UI.** Delay dan ubah status bisa dipanggil via API tapi belum ada tombol.
-3. **Frontend masih Blade standar.** Belum ada konsep "siapa mengerjakan frontend apa" karena semuanya sudah ada.
-
-### Rekomendasi untuk ketua
-
-1. **Bekukan nama kolom.** Putuskan bahwa kode adalah kebenaran dan jangan ada rencana rename.
-2. **Tetapkan prioritas 1 dan 2** ke anggota yang jelas. Jangan biarkan QA mengerjakan tugas lain — QA harus memulai dari Tugas 2–4.
-3. **Adakan review 30 menit sebelum mulai.** Tunjukkan demo yang sudah jalan supaya tim tahu titik awalnya.
+| Pekerjaan yang dulu tercatat sebagai "sisa" | Kenyataan sekarang |
+|---|---|
+| Tombol/dropdown ubah status penerbangan | ✅ Ada di `resources/views/admin/flights/show.blade.php`; endpoint `PATCH /admin/flights/{flight}/status` sudah dipakai |
+| Field ETD/ETA/kode delay di form edit | ✅ Ada di `resources/views/admin/flights/edit.blade.php`; validasi backend sudah berjalan |
+| Dashboard admin masih data contoh | ✅ Sudah memakai 8 booking nyata dari database dan tautan manifes |
+| Daftar penerbangan belum punya tautan detail | ✅ Sudah ada tautan **Detail** |
+| Halaman pembayaran masih bisa dibuka untuk booking lunas | ✅ Booking `paid` diarahkan ke E-Ticket; booking non-pending diarahkan ke riwayat; `failure()` hanya memproses booking pending |
+| Pencarian belum menampilkan delay | ✅ Menampilkan ETD/ETA dan alasan delay |
+| Jumlah bandara di landing page hardcode | ✅ Dihitung dari database |
+| Regresi kesiapan demo belum diuji | ✅ `tests/Feature/DemoReadinessTest.php` (6 test) |
 
 ---
 
-## 6. Cek cepat untuk anggota baru
+## 5. Cek cepat untuk anggota baru
 
 > [!IMPORTANT]
-> Aturan branch berlaku untuk **semua orang, termasuk ketua**: tidak ada yang bekerja langsung di `main`.
-> Detail lengkap: `AGENTS.md` bagian 1 dan 3.
+> Aturan branch berlaku untuk **semua orang, termasuk ketua**: tidak ada yang bekerja langsung
+> di `main`. Detail lengkap: `AGENTS.md` bagian 1 dan 3.
 
 ```powershell
 # 1. Kloning & setup
@@ -240,8 +200,8 @@ php artisan key:generate
 # 3. Bangun data demo (LOKAL SAJA)
 php artisan migrate:fresh --seed
 
-# 4. Pastikan test hijau (harus 93)
-vendor\bin\phpunit --colors=never
+# 4. Pastikan baseline hijau (99 test / 294 assertion)
+composer verify
 
 # 5. Jalankan
 php artisan serve
@@ -264,9 +224,36 @@ Akun demo:
 
 ---
 
-## 7. Checklist keputusan untuk ketua
+## 6. Keputusan yang perlu diambil ketua
 
-- [ ] Setujui daftar prioritas di bagian 4.
-- [ ] Putuskan QR code: opsi A (JS, tanpa dependency) atau B (library PHP).
-- [ ] Tentukan siapa mengerjakan Tugas 5–6 (dropdown status + field delay).
-- [ ] Setujui bahwa nama kolom dibekukan sesuai kode.
+- [ ] **QR E-Ticket:** pakai library JS di browser (tanpa dependency PHP) atau library PHP?
+- [ ] **Kebijakan edit penerbangan yang sudah `paid`:** blokir perubahan, atau simpan snapshot
+      data penerbangan di booking saat pembayaran?
+- [ ] **Penghapusan/regenerasi kursi:** blokir jika ada booking non-paid, atau tangani relasi
+      dengan aman?
+- [ ] **Halaman monitoring transaksi berfilter status:** diperlukan untuk demo atau cukup
+      dashboard 8 transaksi terbaru?
+- [ ] **Audit transisi status penerbangan:** wajib untuk Fase 1 atau backlog?
+- [ ] **Migrasi Tailwind v4:** kapan dikerjakan, dan siapa yang memverifikasi build?
+
+---
+
+## 7. Catatan kejujuran tentang kondisi proyek
+
+### Yang sudah baik
+
+- Inti transaksi konsisten: perubahan status booking hanya lewat `BookingService`.
+- Lazy expiry tanpa cron sudah berjalan dan dilepas juga oleh `sweepStaleLocks()`.
+- Audit booking sudah teruji, termasuk larangan mencatat nama/NIK.
+- UI admin untuk status dan delay sudah ada, bukan lagi "backend saja".
+- Baseline **99 test / 294 assertion** benar-benar dijalankan dengan `composer verify`.
+
+### Yang belum boleh diklaim
+
+- **Jangan klaim semua perubahan status diaudit.** Audit penerbangan belum ada.
+- **Jangan klaim QR E-Ticket bisa dipindai.** Itu masih placeholder.
+- **Jangan klaim QRIS adalah pembayaran nyata.** Itu simulator.
+- **Jangan klaim anti-double-booking sudah diuji dengan dua proses paralel.** Yang ada baru
+  pengujian logika berurutan.
+- **Jangan klaim dokumentasi lama sudah sepenuhnya selaras.** Dokumen rancangan historis
+  dipertahankan dengan label, dan status aktif tetap dokumen ini.

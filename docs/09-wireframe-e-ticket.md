@@ -2,6 +2,11 @@
 
 **Rute:** `/booking/{id}/ticket`
 
+> [!NOTE]
+> **QR Code di wireframe ini belum diimplementasikan sebagai QR yang bisa dipindai.**
+> Implementasi saat ini hanya menampilkan kotak teks "QR Code / Simulasi" beserta kode booking.
+> QR sungguhan tetap backlog; jangan mengklaim E-Ticket sudah punya QR fungsional.
+
 ```text
 +---------------------------------------------------+-------------------+
 | JAK SABEE E-TICKET / BOARDING PASS [Status: PAID] | KODE BOOKING      |
@@ -23,7 +28,7 @@
 - Bandara keberangkatan dan tujuan.
 - Jam keberangkatan dan kedatangan.
 - Tanggal penerbangan.
-- QR Code.
+- Placeholder QR Code (belum bisa dipindai).
 - Nama penumpang dan nomor kursi.
 - Tombol cetak E-Ticket.
 

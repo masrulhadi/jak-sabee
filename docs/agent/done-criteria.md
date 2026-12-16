@@ -7,7 +7,7 @@
 
 - [ ] Sudah `git pull origin main` dan bekerja di branch sendiri (`<tipe>/<deskripsi>`).
 - [ ] `composer verify` **lulus tanpa error** (format + analisis statis + test).
-- [ ] Jumlah test **tidak berkurang** dari baseline (saat ini **93**). Kalau ada fitur baru, jumlahnya **naik**.
+- [ ] Jumlah test **tidak berkurang** dari baseline (saat ini **99 test / 294 assertion**). Kalau ada fitur baru, jumlahnya **naik**.
 - [ ] Tidak ada test yang dihapus/di-*skip* untuk membuat suite hijau.
 - [ ] Tidak ada dependency baru (`composer.json` / `package.json`) tanpa persetujuan ketua.
 - [ ] Tidak ada `.env`, password, token, atau kunci API yang ikut ter-*commit*.
@@ -59,7 +59,7 @@
 
 ```text
 Perintah : composer verify
-Hasil    : PASS (93 → 95 test, 258 → 266 assertion)
+Hasil    : PASS (99 → 101 test, 294 → 306 assertion)
 Test baru: BookingFlowTest::test_kursi_terkunci_tidak_bisa_diambil_dua_kali
 File     : BookingService.php, tests/Feature/BookingFlowTest.php
 ```

@@ -8,7 +8,7 @@
 +-----------------------------------------------------------------------+
 |  JAK SABEE.COM — MIDTRANS SNAP SIMULATOR      Sisa Waktu: 14:52       |
 +-----------------------------------------------------------------------+
-|  Order ID: JSB-20261210-8924          Total Tagihan: Rp 1.450.000     |
+|  Transaction ID: TRX-XXXXXXXXXX        Total Tagihan: Rp 1.450.000    |
 |                                                                       |
 |  Metode Pembayaran: BCA Virtual Account                               |
 |  Nomor VA         : [ 8801081234567890 ] (Salin)                      |
@@ -35,4 +35,6 @@ Metode yang dicantumkan dalam rancangan:
 | Simulasi Bayar Sukses | `bookings.status = paid` dan `payments.status = settlement`. |
 | Simulasi Gagal / Timer Habis | `bookings.status = expired` dan `payments.status = expire`; kursi dilepas kembali. |
 
-> Simulator ini dirancang khusus untuk testing dan demo lokal. Tampilan/nomor VA atau QRIS simulasi bukan bukti transaksi pembayaran sungguhan.
+> **QRIS di halaman ini hanya simulasi pembayaran.** Kotak "QR Code / Simulasi" adalah
+> placeholder teks, bukan QR pembayaran yang bisa dipindai. Nomor VA juga tidak nyata.
+> Tidak ada payment gateway atau transaksi uang sungguhan di balik layar ini.

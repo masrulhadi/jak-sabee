@@ -1,6 +1,6 @@
 # Wireframe — Beranda & Pencarian Domestik
 
-**Rute:** `/`
+**Rute:** `/` (landing tamu; user login diarahkan ke `/beranda`) dan `/beranda` (form pencarian).
 
 ```text
 +-----------------------------------------------------------------------+
