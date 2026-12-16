@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Airport;
 use App\Models\User;
+use Database\Seeders\AirlineSeeder;
+use Database\Seeders\AirportSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,8 +22,8 @@ class AirportTimezoneFormTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(\Database\Seeders\AirportSeeder::class);
-        $this->seed(\Database\Seeders\AirlineSeeder::class);
+        $this->seed(AirportSeeder::class);
+        $this->seed(AirlineSeeder::class);
 
         $this->admin = User::create([
             'name' => 'Admin Form', 'email' => 'admin-form@example.com',

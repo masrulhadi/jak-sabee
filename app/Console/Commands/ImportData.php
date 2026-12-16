@@ -59,11 +59,13 @@ class ImportData extends Command
                 foreach (ExportData::TABLES as $table) {
                     if (! array_key_exists($table, $data)) {
                         $this->warn("Lewati '{$table}': tidak ada di berkas.");
+
                         continue;
                     }
 
                     if (! Schema::hasTable($table)) {
                         $this->warn("Lewati '{$table}': tabel tidak ada di database tujuan.");
+
                         continue;
                     }
 
@@ -73,7 +75,7 @@ class ImportData extends Command
                         DB::table($table)->insert($chunk);
                     }
 
-                    $this->line(str_pad($table, 15) . ' : ' . count($rows) . ' baris');
+                    $this->line(str_pad($table, 15).' : '.count($rows).' baris');
                 }
             });
         } finally {
@@ -90,13 +92,13 @@ class ImportData extends Command
                 }
                 $max = (int) DB::table($table)->max('id');
                 if ($max > 0) {
-                    DB::statement("ALTER TABLE `{$table}` AUTO_INCREMENT = " . ($max + 1));
+                    DB::statement("ALTER TABLE `{$table}` AUTO_INCREMENT = ".($max + 1));
                 }
             }
             $this->line('Auto-increment disinkronkan.');
         }
 
-        $this->info('Impor selesai ke ' . DB::getDriverName() . '.');
+        $this->info('Impor selesai ke '.DB::getDriverName().'.');
 
         return self::SUCCESS;
     }

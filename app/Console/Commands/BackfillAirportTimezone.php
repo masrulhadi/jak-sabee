@@ -58,7 +58,7 @@ class BackfillAirportTimezone extends Command
             ]
         );
 
-        $this->info(($dry ? '[DRY RUN] ' : '') . "Selesai. {$updated} bandara diperbarui.");
+        $this->info(($dry ? '[DRY RUN] ' : '')."Selesai. {$updated} bandara diperbarui.");
 
         return self::SUCCESS;
     }

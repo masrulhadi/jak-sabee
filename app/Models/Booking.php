@@ -6,12 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 
 class Booking extends Model
 {
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_PAID = 'paid';
+
     public const STATUS_EXPIRED = 'expired';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     /** Batas waktu pembayaran dalam menit. */
@@ -120,7 +124,7 @@ class Booking extends Model
     public static function generateCode(): string
     {
         do {
-            $code = 'JSB-' . strtoupper(\Illuminate\Support\Str::random(6));
+            $code = 'JSB-'.strtoupper(Str::random(6));
             $code = preg_replace('/[^A-Z0-9\-]/', '', $code);
         } while (static::where('booking_code', $code)->exists());
 

@@ -10,7 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class FlightSeat extends Model
 {
     public const STATUS_AVAILABLE = 'available';
+
     public const STATUS_LOCKED = 'locked';
+
     public const STATUS_BOOKED = 'booked';
 
     protected $fillable = [

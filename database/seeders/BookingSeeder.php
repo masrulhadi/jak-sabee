@@ -53,7 +53,7 @@ class BookingSeeder extends Seeder
 
             Payment::create([
                 'booking_id' => $bookingPaid->id,
-                'transaction_id' => 'TRX-JSB-' . now()->format('Ymd') . '-001',
+                'transaction_id' => 'TRX-JSB-'.now()->format('Ymd').'-001',
                 'payment_method' => 'va_bca',
                 'amount' => $bookingPaid->total_price,
                 'status' => 'success',
@@ -90,7 +90,7 @@ class BookingSeeder extends Seeder
 
             Payment::create([
                 'booking_id' => $bookingPending->id,
-                'transaction_id' => 'TRX-JSB-' . now()->format('Ymd') . '-002',
+                'transaction_id' => 'TRX-JSB-'.now()->format('Ymd').'-002',
                 'payment_method' => 'qris',
                 'amount' => $bookingPending->total_price,
                 'status' => 'pending',

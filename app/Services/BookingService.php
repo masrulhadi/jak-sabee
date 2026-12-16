@@ -29,7 +29,7 @@ class BookingService
     /**
      * Proses checkout: kunci kursi + buat booking + payment dalam satu transaksi.
      *
-     * @param  array<int,int>          $seatIds    ID FlightSeat yang dipilih
+     * @param  array<int,int>  $seatIds  ID FlightSeat yang dipilih
      * @param  array<int,array{title?:string,full_name:string,nik:string}>  $passengers
      *
      * @throws RuntimeException bila kursi tidak valid / sudah diambil orang lain
@@ -44,7 +44,7 @@ class BookingService
         }
 
         if (count($seatIds) > self::MAX_SEATS_PER_BOOKING) {
-            throw new RuntimeException('Maksimal ' . self::MAX_SEATS_PER_BOOKING . ' kursi per transaksi.');
+            throw new RuntimeException('Maksimal '.self::MAX_SEATS_PER_BOOKING.' kursi per transaksi.');
         }
 
         if (count($seatIds) !== count($passengers)) {
@@ -121,7 +121,7 @@ class BookingService
                 'payment_method' => null,
                 'amount' => $booking->total_price,
                 'status' => 'pending',
-                'snap_token' => 'snap-' . Str::random(24),
+                'snap_token' => 'snap-'.Str::random(24),
                 'paid_at' => null,
             ]);
 
@@ -404,7 +404,7 @@ class BookingService
     private function generateTransactionId(): string
     {
         do {
-            $id = 'TRX-' . strtoupper(Str::random(10));
+            $id = 'TRX-'.strtoupper(Str::random(10));
         } while (Payment::where('transaction_id', $id)->exists());
 
         return $id;

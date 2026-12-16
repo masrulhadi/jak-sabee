@@ -12,9 +12,7 @@ use Illuminate\Validation\Rule;
 
 class BookingController extends Controller
 {
-    public function __construct(private BookingService $bookings)
-    {
-    }
+    public function __construct(private BookingService $bookings) {}
 
     /**
      * Form penumpang + pemilihan kursi untuk satu penerbangan.
@@ -65,9 +63,9 @@ class BookingController extends Controller
     public function store(Request $request, Flight $flight)
     {
         $data = $request->validate([
-            'seat_ids' => ['required', 'array', 'min:1', 'max:' . BookingService::MAX_SEATS_PER_BOOKING],
+            'seat_ids' => ['required', 'array', 'min:1', 'max:'.BookingService::MAX_SEATS_PER_BOOKING],
             'seat_ids.*' => ['required', 'integer', 'distinct'],
-            'passengers' => ['required', 'array', 'min:1', 'max:' . BookingService::MAX_SEATS_PER_BOOKING],
+            'passengers' => ['required', 'array', 'min:1', 'max:'.BookingService::MAX_SEATS_PER_BOOKING],
             'passengers.*.title' => ['required', Rule::in(BookingService::TITLES)],
             'passengers.*.full_name' => ['required', 'string', 'min:3', 'max:100'],
             'passengers.*.nik' => ['required', 'digits:16', 'distinct'],
@@ -150,6 +148,6 @@ class BookingController extends Controller
         }
 
         return redirect()->route('bookings.index')
-            ->with('success', 'Pesanan ' . $booking->booking_code . ' telah dibatalkan dan kursi dilepas kembali.');
+            ->with('success', 'Pesanan '.$booking->booking_code.' telah dibatalkan dan kursi dilepas kembali.');
     }
 }

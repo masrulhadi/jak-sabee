@@ -7,6 +7,9 @@ use App\Models\Flight;
 use App\Models\FlightSeat;
 use App\Models\User;
 use App\Services\BookingService;
+use Database\Seeders\AirlineSeeder;
+use Database\Seeders\AirportSeeder;
+use Database\Seeders\FlightSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Test;
@@ -20,16 +23,18 @@ class AuditLogVerificationTest extends TestCase
     use RefreshDatabase;
 
     private BookingService $service;
+
     private User $customer;
+
     private Flight $flight;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->seed(\Database\Seeders\AirportSeeder::class);
-        $this->seed(\Database\Seeders\AirlineSeeder::class);
-        $this->seed(\Database\Seeders\FlightSeeder::class);
+        $this->seed(AirportSeeder::class);
+        $this->seed(AirlineSeeder::class);
+        $this->seed(FlightSeeder::class);
 
         $this->service = app(BookingService::class);
 
@@ -63,7 +68,7 @@ class AuditLogVerificationTest extends TestCase
 
     private function auditPath(): string
     {
-        return storage_path('logs/audit-' . now()->format('Y-m-d') . '.log');
+        return storage_path('logs/audit-'.now()->format('Y-m-d').'.log');
     }
 
     /** @return array<int,array<string,mixed>> */

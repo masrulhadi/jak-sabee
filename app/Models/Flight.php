@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -21,10 +23,15 @@ class Flight extends Model
     // ---------------------------------------------------------------------
 
     public const STATUS_SCHEDULED = 'scheduled';
+
     public const STATUS_BOARDING = 'boarding';
+
     public const STATUS_DEPARTED = 'departed';
+
     public const STATUS_LANDED = 'landed';
+
     public const STATUS_ARRIVED = 'arrived';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     /** Semua status yang sah, berurutan sesuai alur operasional. */
@@ -56,8 +63,11 @@ class Flight extends Model
     // ---------------------------------------------------------------------
 
     public const DELAY_CODE_TECHNICAL = 41;
+
     public const DELAY_CODE_WEATHER_DEPARTURE = 71;
+
     public const DELAY_CODE_RESTRICTION_DEPARTURE = 89;
+
     public const DELAY_CODE_OPERATIONAL_CONTROL = 96;
 
     /** Daftar kode delay yang dipakai sistem beserta artinya. */
@@ -166,7 +176,7 @@ class Flight extends Model
      * menempelkan zona bandara lalu mengonversi ke UTC agar perbandingan
      * dengan now() valid lintas zona.
      */
-    public function departureTimeUtc(): ?\Carbon\Carbon
+    public function departureTimeUtc(): ?Carbon
     {
         if (! $this->departure_time) {
             return null;
@@ -180,7 +190,7 @@ class Flight extends Model
     /**
      * Waktu ketibaan sebagai instan UTC absolut.
      */
-    public function arrivalTimeUtc(): ?\Carbon\Carbon
+    public function arrivalTimeUtc(): ?Carbon
     {
         if (! $this->arrival_time) {
             return null;
@@ -196,9 +206,9 @@ class Flight extends Model
      * diubah ke instan UTC. Penting: menggunakan format() supaya TIDAK
      * menggeser angka (setTimezone() biasa akan menambah/mengurangi jam).
      */
-    private function asLocalInstant(\Carbon\CarbonInterface $value, string $tz): \Carbon\Carbon
+    private function asLocalInstant(CarbonInterface $value, string $tz): Carbon
     {
-        $local = \Carbon\Carbon::createFromFormat(
+        $local = Carbon::createFromFormat(
             'Y-m-d H:i:s',
             $value->format('Y-m-d H:i:s'),
             $tz
@@ -234,10 +244,10 @@ class Flight extends Model
             $minutes = $this->durationMinutes();
 
             if ($minutes < 60) {
-                return $minutes . ' menit';
+                return $minutes.' menit';
             }
 
-            return intdiv($minutes, 60) . 'j ' . ($minutes % 60) . 'm';
+            return intdiv($minutes, 60).'j '.($minutes % 60).'m';
         });
     }
 
@@ -354,7 +364,7 @@ class Flight extends Model
      * Waktu keberangkatan efektif: ETD bila delay, selain itu jadwal asli.
      * Perbandingan tetap memakai jam dinding lokal seperti departure_time.
      */
-    public function effectiveDepartureTime(): ?\Carbon\Carbon
+    public function effectiveDepartureTime(): ?Carbon
     {
         return $this->etd ?? $this->departure_time;
     }
@@ -362,7 +372,7 @@ class Flight extends Model
     /**
      * Waktu ketibaan efektif: ETA bila ada, selain itu jadwal asli.
      */
-    public function effectiveArrivalTime(): ?\Carbon\Carbon
+    public function effectiveArrivalTime(): ?Carbon
     {
         return $this->eta ?? $this->arrival_time;
     }

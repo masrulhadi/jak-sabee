@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Cache;
 
 class FlightController extends Controller
 {
-    public function __construct(private BookingService $bookings)
-    {
-    }
+    public function __construct(private BookingService $bookings) {}
 
     /**
      * Beranda: hero + form pencarian (one-way domestik).
@@ -52,7 +50,7 @@ class FlightController extends Controller
             'origin' => ['required', 'integer', 'exists:airports,id'],
             'destination' => ['required', 'integer', 'exists:airports,id', 'different:origin'],
             'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
-            'passengers' => ['nullable', 'integer', 'min:1', 'max:' . BookingService::MAX_SEATS_PER_BOOKING],
+            'passengers' => ['nullable', 'integer', 'min:1', 'max:'.BookingService::MAX_SEATS_PER_BOOKING],
             'sort' => ['nullable', 'in:price,departure'],
         ], [
             'destination.different' => 'Bandara asal dan tujuan tidak boleh sama.',
@@ -72,8 +70,8 @@ class FlightController extends Controller
         // kursi tersedia, atau terkunci yang kuncinya sudah lewat.
         $now = now();
         $seatableSql = 'select count(*) from flight_seats '
-            . 'where flight_seats.flight_id = flights.id '
-            . 'and (flight_seats.status = ? or (flight_seats.status = ? and (flight_seats.locked_until is null or flight_seats.locked_until <= ?)))';
+            .'where flight_seats.flight_id = flights.id '
+            .'and (flight_seats.status = ? or (flight_seats.status = ? and (flight_seats.locked_until is null or flight_seats.locked_until <= ?)))';
 
         $flights = Flight::with(['airline', 'originAirport', 'destinationAirport'])
             ->select('flights.*')

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Booking;
-use App\Models\Flight;
 use App\Models\Airline;
 use App\Models\Airport;
+use App\Models\Booking;
+use App\Models\Flight;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller

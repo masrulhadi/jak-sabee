@@ -1,13 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AirlineController;
+use App\Http\Controllers\Admin\AirportController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FlightController as AdminFlightController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\FlightController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\FlightController as AdminFlightController;
-use App\Http\Controllers\Admin\AirportController;
-use App\Http\Controllers\Admin\AirlineController;
 use App\Http\Middleware\AdminMiddleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;

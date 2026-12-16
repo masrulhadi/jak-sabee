@@ -12,10 +12,10 @@ class Payment extends Model
      * Key => [label, kategori]
      */
     public const METHODS = [
-        'va_bca'     => ['label' => 'BCA Virtual Account', 'type' => 'va'],
-        'va_bni'     => ['label' => 'BNI Virtual Account', 'type' => 'va'],
+        'va_bca' => ['label' => 'BCA Virtual Account', 'type' => 'va'],
+        'va_bni' => ['label' => 'BNI Virtual Account', 'type' => 'va'],
         'va_mandiri' => ['label' => 'Mandiri Virtual Account', 'type' => 'va'],
-        'qris'       => ['label' => 'QRIS', 'type' => 'qr'],
+        'qris' => ['label' => 'QRIS', 'type' => 'qr'],
     ];
 
     /** Prefiks nomor Virtual Account per bank (simulasi). */
@@ -70,7 +70,7 @@ class Payment extends Model
         $prefix = self::VA_PREFIXES[$this->payment_method] ?? '8800';
         $digits = preg_replace('/\D/', '', (string) $this->transaction_id);
 
-        return $prefix . str_pad(substr($digits, -10), 10, '0', STR_PAD_LEFT);
+        return $prefix.str_pad(substr($digits, -10), 10, '0', STR_PAD_LEFT);
     }
 
     public function isSettled(): bool
