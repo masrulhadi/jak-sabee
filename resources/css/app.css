@@ -5,3 +5,11 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* Gulir halus untuk tautan anchor (#search-card), kecuali pengguna
+   mengaktifkan "reduce motion" di sistemnya. */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}

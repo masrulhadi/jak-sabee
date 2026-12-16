@@ -3,6 +3,18 @@
 @section('title', 'Jak Sabee.com — Terbang Keliling Nusantara')
 
 @section('content')
+    @php
+        $airportIdByCode = collect($airports)->pluck('id', 'code');
+
+        // Tautan kartu promo mengarah ke form pencarian (#search-card) dengan
+        // bandara tujuan sudah terisi, bukan sekadar menggulir halaman.
+        $searchUrl = function (string $code) use ($airportIdByCode): string {
+            $id = $airportIdByCode[$code] ?? null;
+
+            return $id ? url()->current().'?destination='.$id.'#search-card' : '#search-card';
+        };
+    @endphp
+
     @if ($errors->any())
         <div class="mb-6 p-4 bg-rose-100 text-rose-700 rounded-2xl text-sm border border-rose-200">
             @foreach ($errors->all() as $error)
@@ -54,9 +66,9 @@
                 </div>
 
                 <div class="pt-2">
-                    <a href="#search-card" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-slate-950 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition shadow-md">
+                    <a href="#search-card" class="group inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] sm:text-sm">
                         Mulai Cari Tiket
-                        <span>↓</span>
+                        <span class="transition-transform duration-200 group-hover:translate-y-0.5">↓</span>
                     </a>
                 </div>
             </div>
@@ -73,7 +85,7 @@
     </section>
 
     {{-- Floating Search Card --}}
-    <div id="search-card" class="relative -mt-12 mx-2 sm:mx-6 z-20">
+    <div id="search-card" class="relative -mt-12 mx-2 sm:mx-6 z-20 scroll-mt-24">
         <form action="{{ route('flights.search') }}" method="GET"
               x-data="{
                   origin: '{{ (int) old('origin', request('origin')) }}',
@@ -106,7 +118,7 @@
 
                 <div class="flex justify-center md:pb-0.5">
                     <button type="button" @click="swap()" title="Tukar bandara"
-                            class="h-10 w-10 rounded-full border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-500 hover:text-sky-600 text-slate-600 transition flex items-center justify-center shadow-sm">⇄</button>
+                            class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 shadow-sm transition-all duration-300 hover:rotate-180 hover:scale-105 hover:border-sky-500 hover:bg-sky-50 hover:text-sky-600 active:scale-95">⇄</button>
                 </div>
 
                 <div>
@@ -140,7 +152,7 @@
             </div>
 
             <div class="mt-5 flex justify-end">
-                <button type="submit" class="px-6 py-3 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 transition shadow-md shadow-sky-600/20">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-sky-600 text-white text-sm font-semibold shadow-md shadow-sky-600/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-sky-700 hover:shadow-lg active:translate-y-0 active:scale-[0.98]">
                     Cari Penerbangan →
                 </button>
             </div>
@@ -155,9 +167,9 @@
         </div>
 
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div class="group bg-white rounded-3xl border border-slate-200/70 shadow-sm overflow-hidden hover:shadow-lg transition">
+            <div class="group bg-white rounded-3xl border border-slate-200/70 shadow-sm overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-xl">
                 <div class="relative h-48 overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=600&auto=format&fit=crop" alt="Bali" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=600&auto=format&fit=crop" alt="Bali" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
                     <span class="absolute top-3 left-3 bg-white/95 px-3 py-1 rounded-full text-[11px] font-bold text-slate-800 shadow-sm">Favorit Wisata</span>
                 </div>
                 <div class="p-5">
@@ -168,14 +180,17 @@
                             <span class="text-[11px] text-slate-400 block">Mulai dari</span>
                             <span class="text-base font-extrabold text-slate-950">Rp 1.250.000</span>
                         </div>
-                        <a href="#search-card" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-semibold transition">Pesan Sekarang</a>
+                        <a href="{{ $searchUrl('DPS') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-950 hover:bg-slate-950 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+                            Pesan Sekarang
+                            <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
+                        </a>
                     </div>
                 </div>
             </div>
 
-            <div class="group bg-white rounded-3xl border border-slate-200/70 shadow-sm overflow-hidden hover:shadow-lg transition">
+            <div class="group bg-white rounded-3xl border border-slate-200/70 shadow-sm overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-xl">
                 <div class="relative h-48 overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1589118949245-7d38baf380d6?q=80&w=600&auto=format&fit=crop" alt="Banda Aceh" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/photo-1589118949245-7d38baf380d6?q=80&w=600&auto=format&fit=crop" alt="Banda Aceh" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
                     <span class="absolute top-3 left-3 bg-white/95 px-3 py-1 rounded-full text-[11px] font-bold text-slate-800 shadow-sm">Rute Unggulan</span>
                 </div>
                 <div class="p-5">
@@ -186,14 +201,17 @@
                             <span class="text-[11px] text-slate-400 block">Mulai dari</span>
                             <span class="text-base font-extrabold text-slate-950">Rp 1.450.000</span>
                         </div>
-                        <a href="#search-card" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-semibold transition">Pesan Sekarang</a>
+                        <a href="{{ $searchUrl('BTJ') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-950 hover:bg-slate-950 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+                            Pesan Sekarang
+                            <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
+                        </a>
                     </div>
                 </div>
             </div>
 
-            <div class="group bg-white rounded-3xl border border-slate-200/70 shadow-sm overflow-hidden hover:shadow-lg transition">
+            <div class="group bg-white rounded-3xl border border-slate-200/70 shadow-sm overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-xl">
                 <div class="relative h-48 overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1584810359583-96fc3448beaa?q=80&w=600&auto=format&fit=crop" alt="Yogyakarta" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/photo-1584810359583-96fc3448beaa?q=80&w=600&auto=format&fit=crop" alt="Yogyakarta" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
                     <span class="absolute top-3 left-3 bg-white/95 px-3 py-1 rounded-full text-[11px] font-bold text-slate-800 shadow-sm">Hemat Minggu Ini</span>
                 </div>
                 <div class="p-5">
@@ -204,7 +222,10 @@
                             <span class="text-[11px] text-slate-400 block">Mulai dari</span>
                             <span class="text-base font-extrabold text-slate-950">Rp 850.000</span>
                         </div>
-                        <a href="#search-card" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-semibold transition">Pesan Sekarang</a>
+                        <a href="{{ $searchUrl('YIA') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-950 hover:bg-slate-950 hover:text-white hover:shadow-md active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+                            Pesan Sekarang
+                            <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -219,49 +240,64 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+            <a href="{{ $searchUrl('LBJ') }}" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
                 <div class="h-32 rounded-xl overflow-hidden mb-3">
-                    <img src="https://images.unsplash.com/photo-1516690561799-46d8f74f90f6?q=80&w=400&auto=format&fit=crop" alt="Labuan Bajo" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/photo-1516690561799-46d8f74f90f6?q=80&w=400&auto=format&fit=crop" alt="Labuan Bajo" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">Labuan Bajo (LBJ)</h3>
                 <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
-                <p class="text-xs font-semibold text-sky-600">Rp 1.850.000</p>
+                <p class="flex items-center gap-1 text-xs font-semibold text-sky-600">
+                    <span>Rp 1.850.000</span>
+                    <span aria-hidden="true" class="translate-x-0 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">&rarr;</span>
+                </p>
             </a>
 
-            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+            <a href="{{ $searchUrl('SOQ') }}" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
                 <div class="h-32 rounded-xl overflow-hidden mb-3">
-                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=400&auto=format&fit=crop" alt="Raja Ampat" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=400&auto=format&fit=crop" alt="Raja Ampat" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">Raja Ampat (SOQ)</h3>
                 <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
-                <p class="text-xs font-semibold text-sky-600">Rp 2.400.000</p>
+                <p class="flex items-center gap-1 text-xs font-semibold text-sky-600">
+                    <span>Rp 2.400.000</span>
+                    <span aria-hidden="true" class="translate-x-0 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">&rarr;</span>
+                </p>
             </a>
 
-            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+            <a href="{{ $searchUrl('CGK') }}" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
                 <div class="h-32 rounded-xl overflow-hidden mb-3">
-                    <img src="https://images.unsplash.com/photo-1555881400-74d7acaacd8b?q=80&w=400&auto=format&fit=crop" alt="Jakarta" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/photo-1555881400-74d7acaacd8b?q=80&w=400&auto=format&fit=crop" alt="Jakarta" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">Jakarta (CGK)</h3>
                 <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
-                <p class="text-xs font-semibold text-sky-600">Rp 1.100.000</p>
+                <p class="flex items-center gap-1 text-xs font-semibold text-sky-600">
+                    <span>Rp 1.100.000</span>
+                    <span aria-hidden="true" class="translate-x-0 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">&rarr;</span>
+                </p>
             </a>
 
-            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+            <a href="{{ $searchUrl('SUB') }}" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
                 <div class="h-32 rounded-xl overflow-hidden mb-3">
-                    <img src="https://images.unsplash.com/photo-1596402184320-417e7178b2cd?q=80&w=400&auto=format&fit=crop" alt="Surabaya" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/photo-1596402184320-417e7178b2cd?q=80&w=400&auto=format&fit=crop" alt="Surabaya" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">Surabaya (SUB)</h3>
                 <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
-                <p class="text-xs font-semibold text-sky-600">Rp 950.000</p>
+                <p class="flex items-center gap-1 text-xs font-semibold text-sky-600">
+                    <span>Rp 950.000</span>
+                    <span aria-hidden="true" class="translate-x-0 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">&rarr;</span>
+                </p>
             </a>
 
-            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+            <a href="{{ $searchUrl('KNO') }}" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
                 <div class="h-32 rounded-xl overflow-hidden mb-3">
-                    <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=400&auto=format&fit=crop" alt="Medan" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=400&auto=format&fit=crop" alt="Medan" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110">
                 </div>
                 <h3 class="text-sm font-bold text-slate-900">Medan (KNO)</h3>
                 <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
-                <p class="text-xs font-semibold text-sky-600">Rp 1.200.000</p>
+                <p class="flex items-center gap-1 text-xs font-semibold text-sky-600">
+                    <span>Rp 1.200.000</span>
+                    <span aria-hidden="true" class="translate-x-0 opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">&rarr;</span>
+                </p>
             </a>
         </div>
     </section>
@@ -286,17 +322,17 @@
                 </p>
 
                 <div class="grid grid-cols-3 gap-3 pt-3">
-                    <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                    <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white hover:shadow-sm">
                         <p class="text-2xl font-extrabold text-sky-600">{{ count($airports) }}</p>
                         <p class="mt-0.5 text-xs font-bold text-slate-900">Bandara Domestik</p>
                         <p class="text-[11px] text-slate-500">Sabang – Merauke</p>
                     </div>
-                    <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                    <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white hover:shadow-sm">
                         <p class="text-2xl font-extrabold text-sky-600">6</p>
                         <p class="mt-0.5 text-xs font-bold text-slate-900">Maskapai Nasional</p>
                         <p class="text-[11px] text-slate-500">Rute lengkap</p>
                     </div>
-                    <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                    <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white hover:shadow-sm">
                         <p class="text-2xl font-extrabold text-sky-600">15<span class="text-sm">mnt</span></p>
                         <p class="mt-0.5 text-xs font-bold text-slate-900">Kunci Kursi</p>
                         <p class="text-[11px] text-slate-500">Dijamin aman</p>
@@ -318,7 +354,7 @@
         </div>
 
         <div class="grid gap-6 md:grid-cols-3">
-            <div class="bg-white p-6 rounded-3xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+            <div class="flex flex-col justify-between rounded-3xl border border-slate-200/70 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg">
                 <div>
                     <p class="text-amber-400 text-sm mb-3">★★★★★</p>
                     <p class="text-sm text-slate-600 leading-relaxed">“Pemesanan sangat cepat, lancar dari cari tiket sampai E-Ticket dengan QR Code siap pindai saat check-in.”</p>
@@ -332,7 +368,7 @@
                 </div>
             </div>
 
-            <div class="bg-white p-6 rounded-3xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+            <div class="flex flex-col justify-between rounded-3xl border border-slate-200/70 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg">
                 <div>
                     <p class="text-amber-400 text-sm mb-3">★★★★★</p>
                     <p class="text-sm text-slate-600 leading-relaxed">“Suka sekali dengan denah kursi dan simulator bayarnya, sangat mudah dan transparan tanpa biaya tersembunyi.”</p>
@@ -346,7 +382,7 @@
                 </div>
             </div>
 
-            <div class="bg-white p-6 rounded-3xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+            <div class="flex flex-col justify-between rounded-3xl border border-slate-200/70 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg">
                 <div>
                     <p class="text-amber-400 text-sm mb-3">★★★★★</p>
                     <p class="text-sm text-slate-600 leading-relaxed">“Mantap, real-time seat locking aman tanpa double booking. Antarmukanya bersih dan nyaman dipakai.”</p>
