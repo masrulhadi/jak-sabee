@@ -1,0 +1,69 @@
+name: CI
+
+# Hanya jalan saat Pull Request ke main.
+# Push ke branch biasa TIDAK memicu workflow ini agar kuota Actions tetap hemat.
+on:
+    pull_request:
+        branches: [main]
+
+# Batalkan run lama bila PR yang sama diperbarui.
+concurrency:
+    group: ci-pr-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    quality:
+        name: Format, Analisis Statis & Test
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Siapkan PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  # Disamakan dengan environment dev (Laragon) agar hasil
+                  # Pint/PHPStan di CI identik dengan hasil di lokal.
+                  php-version: "8.5"
+                  extensions: mbstring, pdo_sqlite, sqlite3, bcmath, ctype, curl, dom, fileinfo, openssl, tokenizer, xml
+                  coverage: none
+
+            - name: Cache dependensi Composer
+              uses: actions/cache@v4
+              with:
+                  path: vendor
+                  key: composer-${{ hashFiles('composer.lock') }}
+                  restore-keys: composer-
+
+            - name: Install dependensi Composer
+              run: composer install --prefer-dist --no-interaction --no-progress
+
+            - name: Siapkan environment
+              run: |
+                  cp .env.example .env
+                  php artisan key:generate
+
+            - name: Cek format (Pint)
+              run: php vendor/bin/pint --test
+
+            - name: Analisis statis (PHPStan)
+              run: php vendor/bin/phpstan analyse --no-progress
+
+            - name: Siapkan Node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: npm
+
+            - name: Install dependensi npm
+              run: npm ci
+
+            - name: Build aset (Vite)
+              run: npm run build
+
+            - name: Jalankan test
+              run: php artisan test --colors=never
