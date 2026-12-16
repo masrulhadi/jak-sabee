@@ -31,12 +31,6 @@ parameters:
 			path: app/Http/Controllers/BookingController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Flight\:\:\$available_seats\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/FlightController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$payment_method\.$#'
 			identifier: property.notFound
 			count: 1

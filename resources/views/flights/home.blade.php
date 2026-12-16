@@ -26,8 +26,8 @@
     <div class="relative -mt-10 mx-2 sm:mx-6">
         <form action="{{ route('flights.search') }}" method="GET"
               x-data="{
-                  origin: '{{ old('origin') }}',
-                  destination: '{{ old('destination') }}',
+                  origin: '{{ (int) old('origin', request('origin')) }}',
+                  destination: '{{ (int) old('destination', request('destination')) }}',
                   swap() { const o = this.origin; this.origin = this.destination; this.destination = o; }
               }"
               class="bg-white rounded-3xl shadow-xl p-5 sm:p-7">
@@ -43,7 +43,7 @@
                             class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600 text-sm">
                         <option value="">Pilih bandara asal</option>
                         @foreach ($airports as $airport)
-                            <option value="{{ $airport['id'] }}" @selected(old('origin') == $airport['id'])>
+                            <option value="{{ $airport['id'] }}" @selected((int) old('origin', request('origin')) === $airport['id'])>
                                 {{ $airport['code'] }} — {{ $airport['city'] }}
                             </option>
                         @endforeach
@@ -61,7 +61,7 @@
                             class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600 text-sm">
                         <option value="">Pilih bandara tujuan</option>
                         @foreach ($airports as $airport)
-                            <option value="{{ $airport['id'] }}" @selected(old('destination') == $airport['id'])>
+                            <option value="{{ $airport['id'] }}" @selected((int) old('destination', request('destination')) === $airport['id'])>
                                 {{ $airport['code'] }} — {{ $airport['city'] }}
                             </option>
                         @endforeach
@@ -70,7 +70,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Tanggal</label>
-                    <input type="date" name="date" value="{{ old('date', now()->addDay()->toDateString()) }}"
+                    <input type="date" name="date" value="{{ old('date', request('date', now()->addDay()->toDateString())) }}"
                            min="{{ now()->toDateString() }}" required
                            class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600 text-sm">
                 </div>
@@ -79,7 +79,7 @@
                     <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Penumpang</label>
                     <select name="passengers" class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600 text-sm">
                         @for ($i = 1; $i <= 6; $i++)
-                            <option value="{{ $i }}" @selected(old('passengers', 1) == $i)>{{ $i }} penumpang</option>
+                            <option value="{{ $i }}" @selected((int) old('passengers', request('passengers', 1)) === $i)>{{ $i }} penumpang</option>
                         @endfor
                     </select>
                 </div>
