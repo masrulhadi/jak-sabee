@@ -20,16 +20,30 @@
                 <a href="{{ route('flights.search') }}" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600">Jadwal</a>
                 <a href="{{ route('flights.map') }}" class="px-3 py-2 rounded-lg hover:bg-slate-100 {{ request()->routeIs('flights.map') ? 'text-sky-600' : 'text-slate-600' }}">Peta Live</a>
                 @auth
+                    @php
+                        $navUser = Auth::user();
+                        $navInitials = collect(preg_split('/\s+/', trim($navUser->name)) ?: [])
+                            ->filter()
+                            ->take(2)
+                            ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+                            ->implode('');
+                    @endphp
                     <a href="{{ route('bookings.index') }}" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600">Pesanan Saya</a>
-                    @if (auth()->user()->isAdmin())
+                    @if ($navUser->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600">Admin</a>
                     @endif
+                    <a href="{{ route('profile.edit') }}"
+                       title="Profil Saya"
+                       class="flex items-center gap-2 rounded-xl px-2 py-1.5 transition-all duration-200 active:scale-[0.99] {{ request()->routeIs('profile.*') ? 'bg-sky-50 text-sky-700' : 'text-slate-600 hover:bg-slate-100' }}">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-[11px] font-bold text-sky-700 ring-1 ring-sky-200">{{ $navInitials ?: '?' }}</span>
+                        <span class="hidden max-w-[7.5rem] truncate md:inline">{{ $navUser->name }}</span>
+                    </a>
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
                         <button class="px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-600">Keluar</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl bg-slate-950 text-white hover:bg-slate-800">Sign In</a>
+                    <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl bg-slate-950 text-white transition-all duration-200 hover:bg-slate-800 active:scale-[0.99]">Masuk</a>
                 @endauth
             </nav>
         </div>
