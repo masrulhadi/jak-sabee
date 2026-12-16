@@ -30,6 +30,61 @@
             <a href="{{ route('admin.flights.manifest', $flight->id) }}" class="px-5 py-2.5 bg-sky-600 text-white rounded-xl font-medium hover:bg-sky-700">Lihat Manifes</a>
             <a href="{{ route('admin.flights.index') }}" class="px-5 py-2.5 text-slate-600 rounded-xl hover:bg-slate-100">Kembali</a>
         </div>
+
+        {{-- Panel ubah status: hanya transisi yang sah yang ditampilkan. --}}
+        <div class="mt-8 rounded-2xl border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="text-sm font-semibold text-slate-900">Ubah Status Penerbangan</p>
+                    <p class="text-xs text-slate-500">
+                        Status saat ini:
+                        @php
+                            $statusBadge = match ($flight->status) {
+                                \App\Models\Flight::STATUS_SCHEDULED => 'bg-emerald-100 text-emerald-700',
+                                \App\Models\Flight::STATUS_BOARDING => 'bg-sky-100 text-sky-700',
+                                \App\Models\Flight::STATUS_DEPARTED, \App\Models\Flight::STATUS_LANDED => 'bg-amber-100 text-amber-700',
+                                \App\Models\Flight::STATUS_ARRIVED => 'bg-slate-200 text-slate-700',
+                                default => 'bg-rose-100 text-rose-700',
+                            };
+                        @endphp
+                        <span class="ml-1 px-2.5 py-0.5 rounded-full text-xs font-medium {{ $statusBadge }}">{{ ucfirst($flight->status) }}</span>
+                    </p>
+                </div>
+            </div>
+
+            @php $nextStatuses = $flight->allowedNextStatuses(); @endphp
+
+            @if (count($nextStatuses) > 0)
+                <form action="{{ route('admin.flights.status', $flight) }}" method="POST" class="mt-4 flex flex-wrap items-end gap-3">
+                    @csrf
+                    @method('PATCH')
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Status berikutnya</label>
+                        <select name="status" class="rounded-xl border-slate-300 text-sm focus:border-sky-600 focus:ring-sky-600">
+                            @foreach ($nextStatuses as $status)
+                                <option value="{{ $status }}">{{ ucfirst($status) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit" class="px-4 py-2.5 bg-sky-600 text-white rounded-xl text-sm font-medium hover:bg-sky-700">Perbarui Status</button>
+                </form>
+            @else
+                <p class="mt-3 text-sm text-slate-500">Status final — tidak ada transisi berikutnya.</p>
+            @endif
+        </div>
+
+        @if ($flight->isDelayed() || $flight->etd || $flight->eta)
+            <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm">
+                <p class="font-semibold text-amber-800">Informasi Delay</p>
+                @if ($flight->isDelayed())
+                    <p class="mt-1 text-amber-700">Mundur {{ $flight->delayMinutes() }} menit — {{ $flight->delayReason() ?? 'alasan belum diisi' }}</p>
+                @endif
+                <div class="mt-2 grid grid-cols-2 gap-3 text-slate-700">
+                    <p>ETD: <span class="font-semibold">{{ $flight->etd?->format('d M Y, H:i') ?? '—' }}</span> {{ $flight->etd ? $flight->originAirport?->zoneLabel() : '' }}</p>
+                    <p>ETA: <span class="font-semibold">{{ $flight->eta?->format('d M Y, H:i') ?? '—' }}</span> {{ $flight->eta ? $flight->destinationAirport?->zoneLabel() : '' }}</p>
+                </div>
+            </div>
+        @endif
     </div>
 
     <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">

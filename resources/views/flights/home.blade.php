@@ -96,7 +96,7 @@
     {{-- Sorotan --}}
     <section class="grid gap-4 sm:grid-cols-3 mt-10">
         <div class="bg-white rounded-2xl border border-slate-100 p-6">
-            <p class="text-3xl font-extrabold text-sky-600">38</p>
+            <p class="text-3xl font-extrabold text-sky-600">{{ count($airports) }}</p>
             <p class="mt-1 font-semibold">Bandara Domestik</p>
             <p class="text-sm text-slate-500">Dari Sabang sampai Merauke.</p>
         </div>

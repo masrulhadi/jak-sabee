@@ -117,10 +117,11 @@ class FlightController extends Controller
             'total_seats' => ['required', 'integer', 'min:1', 'max:60'],
             // Fase 1: delay opsional. Kosongkan untuk menghapus delay.
             'etd' => ['nullable', 'date'],
-            'eta' => ['nullable', 'date', 'after:etd'],
+            // Perbandingan ETA terhadap ETD/jadwal ditangani validateDelay()
+            // agar pesan errornya konsisten dan tetap benar saat ETD kosong.
+            'eta' => ['nullable', 'date'],
             'delay_code' => ['nullable', 'integer', 'in:'.implode(',', array_keys(Flight::DELAY_CODES))],
         ], [
-            'eta.after' => 'Perkiraan tiba (ETA) harus setelah perkiraan berangkat (ETD).',
             'delay_code.in' => 'Kode alasan delay tidak dikenal.',
         ]);
 

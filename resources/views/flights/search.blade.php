@@ -38,6 +38,25 @@
                     </div>
                     <div class="min-w-0">
                         <p class="font-semibold">{{ $flight->airline?->name }} <span class="text-slate-400 font-normal">· {{ $flight->flight_number }}</span></p>
+
+                        @if ($flight->isDelayed() || $flight->status === 'delayed' || $flight->etd || $flight->eta)
+                            @php $isDelayed = $flight->isDelayed() || $flight->status === 'delayed'; @endphp
+                            <div class="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">
+                                    {{ $isDelayed ? 'Delay'.($flight->delayMinutes() > 0 ? ' '.$flight->delayMinutes().' menit' : '') : 'Jadwal Diperbarui' }}
+                                </span>
+                                @if ($flight->delayReason())
+                                    <span class="text-slate-500">{{ $flight->delayReason() }}</span>
+                                @endif
+                                @if ($flight->etd)
+                                    <span class="font-semibold text-slate-700">ETD {{ $flight->etd->format('H:i') }} {{ $flight->originAirport?->zoneLabel() }}</span>
+                                @endif
+                                @if ($flight->eta)
+                                    <span class="font-semibold text-slate-700">ETA {{ $flight->eta->format('H:i') }} {{ $flight->destinationAirport?->zoneLabel() }}</span>
+                                @endif
+                            </div>
+                        @endif
+
                         <div class="mt-1 flex items-center gap-3 text-sm">
                             <span class="font-bold text-lg">{{ $flight->departure_time?->format('H:i') }}</span>
                             <span class="text-slate-400">{{ $flight->originAirport?->code }}</span>

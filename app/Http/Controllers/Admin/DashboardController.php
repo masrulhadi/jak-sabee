@@ -24,12 +24,21 @@ class DashboardController extends Controller
         // Active bookings (pending)
         $activeBookings = Booking::where('status', 'pending')->count();
 
+        // Transaksi terbaru untuk tabel monitoring (data nyata, bukan contoh).
+        $recentBookings = Booking::with([
+            'user',
+            'flight.originAirport',
+            'flight.destinationAirport',
+            'payment',
+        ])->latest()->limit(8)->get();
+
         return view('admin.dashboard', compact(
             'totalFlights',
             'totalAirports',
             'totalAirlines',
             'totalRevenue',
-            'activeBookings'
+            'activeBookings',
+            'recentBookings'
         ));
     }
 }

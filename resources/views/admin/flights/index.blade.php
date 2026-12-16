@@ -46,6 +46,7 @@
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-medium {{ $badge }}">{{ ucfirst($flight->status) }}</span>
                     </td>
                     <td class="px-6 py-4 text-right space-x-2 whitespace-nowrap">
+                        <a href="{{ route('admin.flights.show', $flight->id) }}" class="text-slate-600 hover:underline">Detail</a>
                         <a href="{{ route('admin.flights.manifest', $flight->id) }}" class="text-slate-600 hover:underline">Manifes</a>
                         <a href="{{ route('admin.flights.edit', $flight->id) }}" class="text-sky-600 hover:underline">Edit</a>
                         <form action="{{ route('admin.flights.destroy', $flight->id) }}" method="POST" class="inline">

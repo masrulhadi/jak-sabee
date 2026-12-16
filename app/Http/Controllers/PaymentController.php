@@ -21,6 +21,17 @@ class PaymentController extends Controller
 
         // Lazy check kadaluarsa setiap halaman dibuka.
         $this->bookings->releaseIfExpired($booking);
+        $booking->refresh();
+
+        if ($booking->isPaid()) {
+            return redirect()->route('bookings.ticket', $booking)
+                ->with('success', 'Pesanan ini sudah lunas. Berikut E-Ticket Anda.');
+        }
+
+        if (! $booking->isPending()) {
+            return redirect()->route('bookings.index')
+                ->with('error', 'Pesanan '.$booking->booking_code.' sudah '.mb_strtolower($booking->statusLabel()).' dan tidak dapat dibayar.');
+        }
 
         $booking->load(['payment', 'passengers', 'flight.airline', 'flight.originAirport', 'flight.destinationAirport']);
 
@@ -59,6 +70,17 @@ class PaymentController extends Controller
         $this->guardOwner($booking);
 
         $this->bookings->releaseIfExpired($booking);
+        $booking->refresh();
+
+        if ($booking->isPaid()) {
+            return redirect()->route('bookings.ticket', $booking)
+                ->with('success', 'Pesanan ini sudah lunas. Berikut E-Ticket Anda.');
+        }
+
+        if (! $booking->isPending()) {
+            return redirect()->route('bookings.index')
+                ->with('error', 'Pesanan '.$booking->booking_code.' sudah '.mb_strtolower($booking->statusLabel()).' dan tidak dapat dibayar.');
+        }
 
         $booking->load(['payment', 'passengers', 'flight.airline', 'flight.originAirport', 'flight.destinationAirport']);
 
@@ -96,6 +118,15 @@ class PaymentController extends Controller
     public function failure(Booking $booking)
     {
         $this->guardOwner($booking);
+
+        $this->bookings->releaseIfExpired($booking);
+        $booking->refresh();
+
+        // Hanya booking pending yang boleh diproses sebagai gagal bayar.
+        if (! $booking->isPending()) {
+            return redirect()->route('bookings.index')
+                ->with('error', 'Pesanan '.$booking->booking_code.' tidak sedang menunggu pembayaran.');
+        }
 
         $this->bookings->simulateFailure($booking);
 
