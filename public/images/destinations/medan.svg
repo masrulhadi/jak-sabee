@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="Ilustrasi Istana Maimun Medan">
+    <defs>
+        <linearGradient id="kno-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#e0f2fe"/>
+            <stop offset="1" stop-color="#f8fafc"/>
+        </linearGradient>
+    </defs>
+
+    <rect width="480" height="320" fill="url(#kno-sky)"/>
+    <circle cx="388" cy="76" r="46" fill="#fde68a" opacity=".4"/>
+    <circle cx="388" cy="76" r="26" fill="#fbbf24"/>
+    <path d="M0 230c66-16 112-6 168 8s118 18 178 2 92-16 134-6v86H0z" fill="#bae6fd"/>
+
+    <g fill="#0f172a">
+        <rect x="112" y="212" width="256" height="62"/>
+        <path d="M96 212h288l-16-14H112z"/>
+        <path d="M128 198h224l-14-12H142z"/>
+        <path d="M156 186h168l-12-12H168z"/>
+        <path d="M184 174h112l-10-12H194z"/>
+        <path d="M212 162h56l-8-14h-40z"/>
+
+        <path d="M240 92c0 0 24 20 24 44 0 12-10 22-24 22s-24-10-24-22c0-24 24-44 24-44z"/>
+        <rect x="236" y="72" width="8" height="22"/>
+        <circle cx="240" cy="68" r="6"/>
+
+        <rect x="104" y="176" width="12" height="36" rx="4"/>
+        <circle cx="110" cy="172" r="7"/>
+        <rect x="364" y="176" width="12" height="36" rx="4"/>
+        <circle cx="370" cy="172" r="7"/>
+    </g>
+
+    <g fill="#7dd3fc">
+        <path d="M186 274v-22a12 12 0 0 1 24 0v22z"/>
+        <path d="M228 274v-22a12 12 0 0 1 24 0v22z"/>
+        <path d="M270 274v-22a12 12 0 0 1 24 0v22z"/>
+    </g>
+
+    <rect x="96" y="274" width="288" height="12" rx="3" fill="#0f172a"/>
+    <rect y="286" width="480" height="34" fill="#e2e8f0"/>
+</svg>

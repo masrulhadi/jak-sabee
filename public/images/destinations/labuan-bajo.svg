@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="Ilustrasi perahu phinisi Labuan Bajo">
+    <defs>
+        <linearGradient id="lbj-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#e0f2fe"/>
+            <stop offset="1" stop-color="#f8fafc"/>
+        </linearGradient>
+        <linearGradient id="lbj-sea" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#7dd3fc"/>
+            <stop offset="1" stop-color="#0284c7"/>
+        </linearGradient>
+    </defs>
+
+    <rect width="480" height="320" fill="url(#lbj-sky)"/>
+    <circle cx="86" cy="74" r="46" fill="#fde68a" opacity=".45"/>
+    <circle cx="86" cy="74" r="26" fill="#fbbf24"/>
+
+    <path d="M0 196l58-40 44 26 52-46 62 42 54-30 60 38 50-24 100 40v82H0z" fill="#7dd3fc"/>
+    <path d="M0 226l70-30 58 24 66-22 62 28 58-18 68 22 98-16v72H0z" fill="#38bdf8"/>
+    <rect y="246" width="480" height="74" fill="url(#lbj-sea)"/>
+
+    <g stroke="#e0f2fe" stroke-width="3" stroke-linecap="round" opacity=".5" fill="none">
+        <path d="M40 266h64"/>
+        <path d="M110 284h88"/>
+        <path d="M330 268h72"/>
+        <path d="M296 296h96"/>
+    </g>
+
+    <g>
+        <path d="M262 244c22 12 78 12 100 0l-9-13h-82z" fill="#0f172a"/>
+        <path d="M258 240h108" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M292 232v-58" stroke="#0f172a" stroke-width="4"/>
+        <path d="M330 232v-78" stroke="#0f172a" stroke-width="4"/>
+        <path d="M292 176l-22 52h22z" fill="#f8fafc" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M330 158l-26 62h26z" fill="#f8fafc" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M330 158l18 34-18 12z" fill="#e0f2fe" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M330 158v-12" stroke="#0f172a" stroke-width="3"/>
+        <path d="M330 146c10 1 14 5 16 10-8-2-13-2-16 0z" fill="#0284c7"/>
+        <circle cx="292" cy="164" r="3" fill="#fbbf24"/>
+        <circle cx="330" cy="144" r="3" fill="#fbbf24"/>
+    </g>
+</svg>

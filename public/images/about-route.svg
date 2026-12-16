@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Peta jaringan rute domestik Jak Sabee.com">
+    <defs>
+        <linearGradient id="map-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#f0f9ff"/>
+            <stop offset="1" stop-color="#e0e7ff"/>
+        </linearGradient>
+        <pattern id="map-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M40 0H0v40" fill="none" stroke="#0284c7" stroke-width="1" opacity=".12"/>
+        </pattern>
+    </defs>
+
+    <rect width="800" height="600" fill="url(#map-bg)"/>
+    <rect width="800" height="600" fill="url(#map-grid)"/>
+
+    <g fill="#0f172a">
+        <path d="M120 170c26-22 58-28 70-8 8 14-10 34 4 58 14 22 34 34 30 58-4 26-30 30-46 20-18-12-18-38-34-58-14-18-42-44-24-70z"/>
+        <path d="M238 330c34-8 62 4 92 2 26-2 44-10 62 2 16 12 8 30-10 36-26 8-46-2-72 2-24 4-40 16-58 6-16-10-24-42-14-48z"/>
+        <path d="M360 214c30-18 68-12 82 12 10 20-2 44-24 56-24 12-58 10-70-10-10-18-4-48 12-58z"/>
+        <path d="M486 246c14-14 34-10 40 4 6 16-10 26-4 40 8 16 28 18 26 34-2 14-20 18-32 10-14-8-12-26-22-40-10-14-24-34-8-48z"/>
+        <path d="M584 300c24-18 54-16 70 4 12 16 4 40 22 54 20 16 48 6 54 24 6 20-24 34-48 28-28-6-40-30-62-44-20-12-50-22-36-66z" opacity=".95"/>
+        <circle cx="346" cy="372" r="7"/>
+        <circle cx="356" cy="390" r="5"/>
+        <circle cx="366" cy="366" r="6"/>
+        <circle cx="322" cy="356" r="5"/>
+        <circle cx="306" cy="300" r="4"/>
+        <circle cx="296" cy="282" r="4"/>
+        <circle cx="470" cy="330" r="5"/>
+        <circle cx="500" cy="352" r="4"/>
+        <circle cx="536" cy="360" r="5"/>
+        <circle cx="664" cy="392" r="4"/>
+        <circle cx="620" cy="374" r="4"/>
+    </g>
+
+    <g fill="#0284c7" opacity=".9">
+        <circle cx="150" cy="184" r="9"/>
+        <circle cx="244" cy="338" r="9"/>
+        <circle cx="396" cy="252" r="9"/>
+        <circle cx="506" cy="300" r="9"/>
+        <circle cx="646" cy="352" r="9"/>
+    </g>
+    <g fill="#f8fafc">
+        <circle cx="150" cy="184" r="4"/>
+        <circle cx="244" cy="338" r="4"/>
+        <circle cx="396" cy="252" r="4"/>
+        <circle cx="506" cy="300" r="4"/>
+        <circle cx="646" cy="352" r="4"/>
+    </g>
+
+    <g fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 12">
+        <path d="M150 184C210 150 330 120 396 252"/>
+        <path d="M244 338C300 300 360 268 396 252"/>
+        <path d="M396 252C440 208 476 218 506 300"/>
+        <path d="M506 300C560 268 610 288 646 352"/>
+        <path d="M150 184C250 260 310 300 396 252"/>
+    </g>
+
+    <g fill="#0284c7">
+        <path d="M470 196l18-8-8 18-4-6z"/>
+        <path d="M286 232l18-8-8 18-4-6z"/>
+        <path d="M590 282l18-8-8 18-4-6z"/>
+    </g>
+
+    <g fill="none" stroke="#38bdf8" stroke-width="3" opacity=".6">
+        <circle cx="150" cy="184" r="18"/>
+        <circle cx="396" cy="252" r="18"/>
+        <circle cx="646" cy="352" r="18"/>
+    </g>
+</svg>
