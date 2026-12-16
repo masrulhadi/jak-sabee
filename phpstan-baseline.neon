@@ -1,0 +1,97 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:column\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/FlightController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:row\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/FlightController.php
+
+		-
+			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\Verified constructor expects Illuminate\\Contracts\\Auth\\MustVerifyEmail, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Auth/VerifyEmailController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Pagination\\LengthAwarePaginator\<int, App\\Models\\Booking\>\:\:load\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/BookingController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, seat_number\: string, row\: int, column\: string, status\: string\}, Closure\(App\\Models\\FlightSeat\)\: array\{id\: int\<0, max\>, seat_number\: string, row\: int, column\: string, status\: string\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/BookingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Flight\:\:\$available_seats\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/FlightController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$payment_method\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/PaymentController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:zone\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Models/Flight.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:selectable\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Flight.php
+
+		-
+			message: '#^Cannot call method diffInMinutes\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Flight.php
+
+		-
+			message: '#^Cannot call method ne\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Flight.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/Flight.php
+
+		-
+			message: '#^Method App\\Models\\Flight\:\:effectiveArrivalTime\(\) should return Carbon\\Carbon\|null but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Flight.php
+
+		-
+			message: '#^Method App\\Models\\Flight\:\:effectiveDepartureTime\(\) should return Carbon\\Carbon\|null but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Flight.php
+
+		-
+			message: '#^Parameter \#1 \$value of method App\\Models\\Flight\:\:asLocalInstant\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Models/Flight.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$transaction_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/BookingService.php
