@@ -14,77 +14,68 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans antialiased bg-slate-50 text-slate-900">
-    <div class="min-h-screen lg:grid lg:grid-cols-[1fr_1.05fr]">
-        {{-- Panel brand --}}
-        <aside class="relative flex flex-col justify-between overflow-hidden bg-slate-950 px-6 py-8 text-white sm:px-10 lg:px-14 lg:py-12">
-            <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-                <div class="absolute -left-16 -top-24 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl"></div>
-                <div class="absolute bottom-0 right-0 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl"></div>
-            </div>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50/70 to-indigo-50/40 font-sans antialiased text-slate-900">
+    <div class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
+        {{-- Atmosfer langit: glow lembut + pola jalur penerbangan tipis --}}
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <div class="absolute -left-20 -top-24 h-80 w-80 rounded-full bg-sky-200/30 blur-3xl"></div>
+            <div class="absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-indigo-200/30 blur-3xl"></div>
+            <div class="absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-sky-100/60 blur-3xl"></div>
 
-            <div class="relative">
-                <a href="{{ route('landing') }}" class="inline-flex items-center gap-3 text-xl font-extrabold tracking-tight">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400">
-                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
-                        </svg>
-                    </span>
-                    <span><span class="text-sky-400">Jak</span> Sabee<span class="text-slate-500">.com</span></span>
-                </a>
+            <svg class="absolute inset-0 h-full w-full text-slate-900 opacity-[0.04]" viewBox="0 0 1200 900"
+                 preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" aria-hidden="true">
+                <defs>
+                    <pattern id="auth-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+                        <path d="M48 0H0v48" stroke-width="1" />
+                    </pattern>
+                </defs>
+                <rect width="1200" height="900" fill="url(#auth-grid)" stroke="none" />
+                <path d="M-80 760C220 560 420 780 760 560S1080 380 1280 520" stroke-width="1.6"
+                      stroke-dasharray="7 11" stroke-linecap="round" />
+                <path d="M-80 240C240 380 520 120 820 250s280 210 460 90" stroke-width="1.6"
+                      stroke-dasharray="5 10" stroke-linecap="round" />
+                <circle cx="240" cy="640" r="4" fill="currentColor" stroke="none" />
+                <circle cx="930" cy="230" r="4" fill="currentColor" stroke="none" />
+            </svg>
+        </div>
 
-                <h2 class="mt-8 max-w-md text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
-                    Terbang ke kota berikutnya tanpa ribet.
-                </h2>
-                <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
-                    Pesan tiket domestik, pilih kursi favorit, lalu terima E-Ticket dalam satu alur.
-                </p>
+        <div class="relative w-full max-w-md">
+            <div x-data="{ shown: false }" x-init="setTimeout(() => shown = true, 40)" x-cloak
+                 x-show="shown"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 translate-y-2"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 class="motion-reduce:transition-none">
+                <div class="rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-xl shadow-slate-900/5 backdrop-blur-md sm:p-8">
+                    {{-- Logo di atas kartu --}}
+                    <div class="flex justify-center">
+                        <a href="{{ route('landing') }}"
+                           class="group inline-flex items-center gap-3 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-4">
+                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-950 text-sky-400 shadow-lg shadow-slate-900/15 transition-transform duration-200 group-hover:-translate-y-0.5">
+                                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                                </svg>
+                            </span>
+                            <span class="text-xl font-extrabold tracking-tight text-slate-950">
+                                <span class="text-sky-600">Jak</span> Sabee<span class="text-slate-400">.com</span>
+                            </span>
+                        </a>
+                    </div>
 
-                <ul class="mt-8 hidden space-y-4 text-sm text-slate-300 sm:block">
-                    <li class="flex items-start gap-3">
-                        <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-sky-400">
-                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                            </svg>
-                        </span>
-                        Pilih kursi dan kunci otomatis selama 15 menit.
-                    </li>
-                    <li class="flex items-start gap-3">
-                        <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-sky-400">
-                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                            </svg>
-                        </span>
-                        Riwayat pesanan dan E-Ticket tersimpan di akun Anda.
-                    </li>
-                    <li class="flex items-start gap-3">
-                        <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-sky-400">
-                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                            </svg>
-                        </span>
-                        Pembayaran VA/QRIS dengan panduan langkah demi langkah.
-                    </li>
-                </ul>
-            </div>
+                    <div class="my-6 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent"></div>
 
-            <p class="relative mt-8 text-xs leading-relaxed text-slate-500">
-                Perjalanan domestik yang lebih sederhana — pesan, pilih kursi, dan terbang.
-            </p>
-        </aside>
-
-        {{-- Panel form --}}
-        <main class="flex items-center justify-center px-4 py-10 sm:px-8 lg:py-12">
-            <div class="w-full max-w-md">
-                <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-xl sm:p-8">
                     {{ $slot }}
                 </div>
+
                 <p class="mt-6 text-center text-xs text-slate-400">
                     © {{ now()->year }} Jak Sabee.com ·
-                    <a href="{{ route('landing') }}" class="rounded font-medium hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500">Kembali ke beranda</a>
+                    <a href="{{ route('landing') }}"
+                       class="rounded font-medium text-slate-500 transition hover:text-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">
+                        Kembali ke beranda
+                    </a>
                 </p>
             </div>
-        </main>
+        </div>
     </div>
 </body>
 </html>
