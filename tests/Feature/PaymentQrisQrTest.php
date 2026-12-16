@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Airline;
 use App\Models\Airport;
+use App\Models\Booking;
 use App\Models\Flight;
 use App\Models\FlightSeat;
 use App\Models\User;
@@ -63,7 +64,7 @@ class PaymentQrisQrTest extends TestCase
     /**
      * Booking pending via BookingService, lalu set metode pembayaran.
      */
-    private function makeBookingWithMethod(string $seatNumber, string $method): \App\Models\Booking
+    private function makeBookingWithMethod(string $seatNumber, string $method): Booking
     {
         $seatId = FlightSeat::query()
             ->where('flight_id', $this->flight->id)
