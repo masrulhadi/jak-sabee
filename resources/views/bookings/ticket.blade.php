@@ -62,7 +62,7 @@
 
                 <div class="grid sm:grid-cols-2 gap-6">
                     <div>
-                        <p class="text-xs uppercase tracking-wide text-slate-400 mb-2">Penumpang &amp; Kursi</p>
+                        <p class="text-xs uppercase tracking-wide text-slate-400 mb-2">Penumpang & Kursi</p>
                         <ul class="space-y-2">
                             @foreach ($booking->passengers as $passenger)
                                 <li class="flex items-center justify-between text-sm">
@@ -72,10 +72,9 @@
                             @endforeach
                         </ul>
                     </div>
-                    <div class="flex items-center justify-center">
-                        <div class="h-32 w-32 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-center text-xs text-slate-400 p-2">
-                            QR Code<br>Simulasi<br><span class="font-mono">{{ $booking->booking_code }}</span>
-                        </div>
+                    <div class="flex flex-col items-center justify-center">
+                        <div id="qr-code" class="p-2 bg-white border border-slate-200 rounded-lg"></div>
+                        <span class="mt-1.5 font-mono text-xs font-semibold text-slate-600">{{ $booking->booking_code }}</span>
                     </div>
                 </div>
 
@@ -99,6 +98,24 @@
     header, footer, .print\:hidden { display: none !important; }
     main { max-width: 100% !important; padding: 0 !important; }
     #eticket { border: none !important; box-shadow: none !important; }
+    #qr-code { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
+<script src="{{ asset('js/qrcode.min.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const qrContainer = document.getElementById('qr-code');
+        if (qrContainer && typeof QRCode !== 'undefined') {
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: @json($booking->booking_code),
+                width: 128,
+                height: 128,
+                colorDark: '#0f172a',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+    });
+</script>
 @endpush
