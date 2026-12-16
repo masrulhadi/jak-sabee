@@ -1,119 +1,344 @@
 @extends('layouts.public')
 
-@section('title', 'Jak Sabee.com — Pesan Tiket Pesawat Domestik dengan Mudah')
+@section('title', 'Jak Sabee.com — Terbang ke Kota Berikutnya Tanpa Ribet')
 
 @section('content')
-    @php($airportCount = \App\Models\Airport::count())
+    @php
+        $airportList = $airports ?? \App\Models\Airport::orderBy('city')->get(['id', 'code', 'city']);
+    @endphp
 
-    {{-- Hero --}}
-    <section class="py-10 sm:py-16">
-        <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-center">
-            <div>
-                <span class="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
-                    Tiket pesawat domestik Indonesia
+    {{-- Hero Section --}}
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-slate-100/90 via-sky-50/50 to-white border border-slate-200/70 px-6 pt-10 pb-20 sm:px-12 sm:pt-14 sm:pb-24">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5 relative z-10">
+                <span class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-sky-700 shadow-sm border border-slate-200/70">
+                    ✈️ Penerbangan Domestik · 38 Provinsi Indonesia
                 </span>
-                <h1 class="mt-5 text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
-                    Terbang ke <span class="text-sky-600">kota berikutnya</span> tanpa ribet.
+
+                <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-slate-950 leading-[1.12]">
+                    TERBANG LEBIH JAUH,<br>
+                    <span class="text-sky-600">PESAN LEBIH MUDAH.</span>
                 </h1>
-                <p class="mt-5 text-lg text-slate-600 max-w-xl">
-                    Bandingkan jadwal dan harga dari enam maskapai domestik, pilih kursi favoritmu,
-                    lalu bayar dan terima e-ticket dalam hitungan menit.
+
+                <p class="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
+                    Bandingkan jadwal dan harga dari enam maskapai domestik, pilih kursi favoritmu, lalu bayar dan terima e-ticket dalam hitungan menit.
                 </p>
 
-                <div class="mt-8 flex flex-wrap items-center gap-3">
-                    <a href="{{ route('flights.index') }}"
-                       class="px-6 py-3.5 rounded-xl bg-sky-600 text-white font-semibold hover:bg-sky-700">
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="#search-card" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-600 text-white text-xs sm:text-sm font-semibold hover:bg-sky-700 transition shadow-md shadow-sky-600/20">
                         Cari Tiket
                     </a>
-                    @guest
-                        <a href="{{ route('register') }}"
-                           class="px-6 py-3.5 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-white">
+                    @if (Route::has('register'))
+                        <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
                             Daftar Gratis
                         </a>
-                        <a href="{{ route('login') }}" class="px-3 py-3.5 text-slate-600 hover:text-sky-600">
+                    @endif
+                    @if (Route::has('login'))
+                        <a href="{{ route('login') }}" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-sky-600 px-2">
                             Sudah punya akun? Masuk
                         </a>
-                    @endguest
+                    @endif
                 </div>
-
-                <dl class="mt-10 grid grid-cols-3 gap-4 max-w-lg">
-                    <div class="rounded-2xl bg-white border border-slate-100 p-4">
-                        <dt class="text-xs text-slate-500">Bandara</dt>
-                        <dd class="text-2xl font-bold text-slate-900">{{ $airportCount }}</dd>
-                    </div>
-                    <div class="rounded-2xl bg-white border border-slate-100 p-4">
-                        <dt class="text-xs text-slate-500">Maskapai</dt>
-                        <dd class="text-2xl font-bold text-slate-900">6</dd>
-                    </div>
-                    <div class="rounded-2xl bg-white border border-slate-100 p-4">
-                        <dt class="text-xs text-slate-500">Kursi ditahan</dt>
-                        <dd class="text-2xl font-bold text-slate-900">15 mnt</dd>
-                    </div>
-                </dl>
             </div>
 
-            {{-- Ilustrasi ringan tanpa aset eksternal --}}
-            <div class="relative hidden lg:block">
-                <div class="absolute -top-6 -right-6 h-40 w-40 rounded-full bg-sky-100 blur-2xl"></div>
-                <div class="relative rounded-3xl bg-gradient-to-br from-sky-600 to-sky-800 p-8 text-white shadow-xl">
-                    <p class="text-sm text-sky-100">Contoh perjalanan</p>
-                    <div class="mt-6 flex items-center justify-between">
+            <div class="lg:col-span-5 relative flex justify-center lg:justify-end">
+                <div class="relative w-full max-w-md">
+                    <div class="absolute -inset-3 bg-sky-200/40 rounded-full blur-2xl"></div>
+                    <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=900&auto=format&fit=crop"
+                         alt="Pesawat Jak Sabee"
+                         class="relative z-10 w-full h-64 sm:h-72 object-cover rounded-3xl shadow-xl border-4 border-white">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Floating Search Card --}}
+    <div id="search-card" class="relative -mt-12 mx-2 sm:mx-6 z-20">
+        <form action="{{ route('flights.search') }}" method="GET"
+              x-data="{
+                  origin: '{{ old('origin') }}',
+                  destination: '{{ old('destination') }}',
+                  swap() { const o = this.origin; this.origin = this.destination; this.destination = o; }
+              }"
+              class="bg-white rounded-3xl border border-slate-200/80 shadow-xl p-5 sm:p-7">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 text-xs sm:text-sm">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3.5 py-1.5 rounded-full bg-slate-950 text-white font-semibold">✈️ Penerbangan Domestik</span>
+                    <span class="px-3.5 py-1.5 rounded-full bg-sky-50 text-sky-700 font-medium">Sekali Jalan (One-Way)</span>
+                    <span class="px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 font-medium">Kelas Ekonomi</span>
+                </div>
+                <span class="text-xs text-slate-400">Tiga langkah, tiket di tangan</span>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-[1fr_auto_1fr_1fr_auto] md:items-end">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Dari (Asal)</label>
+                    <select name="origin" x-model="origin" required
+                            class="w-full rounded-xl border-slate-300 bg-slate-50/70 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-sm py-2.5">
+                        <option value="">Pilih bandara asal</option>
+                        @foreach ($airportList as $airport)
+                            <option value="{{ $airport['id'] }}" @selected(old('origin') == $airport['id'])>
+                                {{ $airport['code'] }} — {{ $airport['city'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="flex justify-center md:pb-0.5">
+                    <button type="button" @click="swap()" title="Tukar bandara"
+                            class="h-10 w-10 rounded-full border border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-500 hover:text-sky-600 text-slate-600 transition flex items-center justify-center shadow-sm">⇄</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Ke (Tujuan)</label>
+                    <select name="destination" x-model="destination" required
+                            class="w-full rounded-xl border-slate-300 bg-slate-50/70 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-sm py-2.5">
+                        <option value="">Pilih bandara tujuan</option>
+                        @foreach ($airportList as $airport)
+                            <option value="{{ $airport['id'] }}" @selected(old('destination') == $airport['id'])>
+                                {{ $airport['code'] }} — {{ $airport['city'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Tanggal Pergi</label>
+                    <input type="date" name="date" value="{{ old('date', now()->addDay()->toDateString()) }}"
+                           min="{{ now()->toDateString() }}" required
+                           class="w-full rounded-xl border-slate-300 bg-slate-50/70 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-sm py-2.5">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">Penumpang</label>
+                    <select name="passengers" class="w-full rounded-xl border-slate-300 bg-slate-50/70 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-sm py-2.5">
+                        @for ($i = 1; $i <= 6; $i++)
+                            <option value="{{ $i }}" @selected(old('passengers', 1) == $i)>{{ $i }} penumpang</option>
+                        @endfor
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-5 flex justify-end">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 transition shadow-md shadow-sky-600/20">
+                    Cari Penerbangan →
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {{-- Penawaran Eksklusif Jak Sabee --}}
+    <section class="mt-16">
+        <div class="text-center max-w-xl mx-auto mb-8">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950">Penawaran Eksklusif Jak Sabee</h2>
+            <p class="text-sm text-slate-500 mt-1.5">Terbang hemat ke rute terpopuler hari ini</p>
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="group bg-white rounded-3xl border border-slate-200/70 shadow-sm overflow-hidden hover:shadow-lg transition">
+                <div class="relative h-48 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=600&auto=format&fit=crop" alt="Bali" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <span class="absolute top-3 left-3 bg-white/95 px-3 py-1 rounded-full text-[11px] font-bold text-slate-800 shadow-sm">Favorit Wisata</span>
+                </div>
+                <div class="p-5">
+                    <h3 class="text-lg font-bold text-slate-900">Bali (DPS)</h3>
+                    <p class="text-xs text-slate-500 mt-1">✈ 1j 50m · Langsung · Bandar Udara I Gusti Ngurah Rai</p>
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
                         <div>
-                            <p class="text-3xl font-extrabold">CGK</p>
-                            <p class="text-xs text-sky-100">Jakarta</p>
+                            <span class="text-[11px] text-slate-400 block">Mulai dari</span>
+                            <span class="text-base font-extrabold text-slate-950">Rp 1.250.000</span>
                         </div>
-                        <div class="flex-1 mx-4 flex items-center">
-                            <span class="h-px flex-1 bg-sky-300/60"></span>
-                            <span class="mx-2 text-xs text-sky-100">1j 50m</span>
-                            <span class="h-px flex-1 bg-sky-300/60"></span>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-3xl font-extrabold">DPS</p>
-                            <p class="text-xs text-sky-100">Denpasar</p>
-                        </div>
+                        <a href="#search-card" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-semibold transition">Pesan Sekarang</a>
                     </div>
-                    <div class="mt-8 rounded-2xl bg-white/10 p-4">
-                        <p class="text-xs text-sky-100">Harga mulai</p>
-                        <p class="text-xl font-bold">Rp 1.250.000</p>
+                </div>
+            </div>
+
+            <div class="group bg-white rounded-3xl border border-slate-200/70 shadow-sm overflow-hidden hover:shadow-lg transition">
+                <div class="relative h-48 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1589118949245-7d38baf380d6?q=80&w=600&auto=format&fit=crop" alt="Banda Aceh" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <span class="absolute top-3 left-3 bg-white/95 px-3 py-1 rounded-full text-[11px] font-bold text-slate-800 shadow-sm">Rute Unggulan</span>
+                </div>
+                <div class="p-5">
+                    <h3 class="text-lg font-bold text-slate-900">Banda Aceh (BTJ)</h3>
+                    <p class="text-xs text-slate-500 mt-1">✈ 2j 45m · Langsung · Bandar Udara Sultan Iskandar Muda</p>
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Mulai dari</span>
+                            <span class="text-base font-extrabold text-slate-950">Rp 1.450.000</span>
+                        </div>
+                        <a href="#search-card" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-semibold transition">Pesan Sekarang</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="group bg-white rounded-3xl border border-slate-200/70 shadow-sm overflow-hidden hover:shadow-lg transition">
+                <div class="relative h-48 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1584810359583-96fc3448beaa?q=80&w=600&auto=format&fit=crop" alt="Yogyakarta" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <span class="absolute top-3 left-3 bg-white/95 px-3 py-1 rounded-full text-[11px] font-bold text-slate-800 shadow-sm">Hemat Minggu Ini</span>
+                </div>
+                <div class="p-5">
+                    <h3 class="text-lg font-bold text-slate-900">Yogyakarta (YIA)</h3>
+                    <p class="text-xs text-slate-500 mt-1">✈ 1j 10m · Langsung · Yogyakarta International Airport</p>
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Mulai dari</span>
+                            <span class="text-base font-extrabold text-slate-950">Rp 850.000</span>
+                        </div>
+                        <a href="#search-card" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-950 hover:text-white hover:border-slate-950 text-xs font-semibold transition">Pesan Sekarang</a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- Fitur --}}
-    <section class="py-10">
-        <h2 class="text-2xl font-bold text-slate-900">Tiga langkah, tiket di tangan</h2>
-        <div class="mt-6 grid gap-4 sm:grid-cols-3">
-            <div class="rounded-3xl bg-white border border-slate-100 p-6">
-                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 font-bold">1</span>
-                <h3 class="mt-4 font-semibold text-slate-900">Cari jadwal</h3>
-                <p class="mt-2 text-sm text-slate-600">Pilih asal, tujuan, dan tanggal. Bandingkan maskapai dalam satu daftar.</p>
+    {{-- Destinasi Populer --}}
+    <section class="mt-16">
+        <div class="text-center max-w-xl mx-auto mb-8">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950">Destinasi Populer</h2>
+            <p class="text-sm text-slate-500 mt-1.5">Rekomendasi rute penerbangan domestik terfavorit</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+                <div class="h-32 rounded-xl overflow-hidden mb-3">
+                    <img src="https://images.unsplash.com/photo-1516690561799-46d8f74f90f6?q=80&w=400&auto=format&fit=crop" alt="Labuan Bajo" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">Labuan Bajo (LBJ)</h3>
+                <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
+                <p class="text-xs font-semibold text-sky-600">Rp 1.850.000</p>
+            </a>
+
+            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+                <div class="h-32 rounded-xl overflow-hidden mb-3">
+                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=400&auto=format&fit=crop" alt="Raja Ampat" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">Raja Ampat (SOQ)</h3>
+                <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
+                <p class="text-xs font-semibold text-sky-600">Rp 2.400.000</p>
+            </a>
+
+            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+                <div class="h-32 rounded-xl overflow-hidden mb-3">
+                    <img src="https://images.unsplash.com/photo-1555881400-74d7acaacd8b?q=80&w=400&auto=format&fit=crop" alt="Jakarta" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">Jakarta (CGK)</h3>
+                <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
+                <p class="text-xs font-semibold text-sky-600">Rp 1.100.000</p>
+            </a>
+
+            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+                <div class="h-32 rounded-xl overflow-hidden mb-3">
+                    <img src="https://images.unsplash.com/photo-1596402184320-417e7178b2cd?q=80&w=400&auto=format&fit=crop" alt="Surabaya" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">Surabaya (SUB)</h3>
+                <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
+                <p class="text-xs font-semibold text-sky-600">Rp 950.000</p>
+            </a>
+
+            <a href="#search-card" class="group bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md transition">
+                <div class="h-32 rounded-xl overflow-hidden mb-3">
+                    <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=400&auto=format&fit=crop" alt="Medan" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">Medan (KNO)</h3>
+                <p class="text-[11px] text-amber-500 my-0.5">★★★★★</p>
+                <p class="text-xs font-semibold text-sky-600">Rp 1.200.000</p>
+            </a>
+        </div>
+    </section>
+
+    {{-- Tentang Jak Sabee.com + Sorotan Statistik --}}
+    <section class="mt-16 bg-white rounded-3xl border border-slate-200/70 p-6 sm:p-10 shadow-sm">
+        <div class="text-center max-w-xl mx-auto mb-10">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950">Tentang Jak Sabee.com</h2>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+            <div class="space-y-4">
+                <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-sky-600">
+                    <span>Tentang Kami</span>
+                    <span class="w-8 h-[2px] bg-sky-600"></span>
+                </div>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Jak Sabee adalah platform pemesanan tiket pesawat domestik yang menghubungkan 38 provinsi di Indonesia dari Sabang sampai Merauke.
+                </p>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Kami menghubungkan berbagai kota dengan 6 maskapai nasional (Garuda, Batik, Lion, Citilink, AirAsia, Super Air Jet), menghadirkan pencarian instan, pemilihan kursi kabin interaktif, serta E-Ticket digital siap cetak.
+                </p>
+
+                <div class="grid grid-cols-3 gap-3 pt-3">
+                    <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                        <p class="text-2xl font-extrabold text-sky-600">{{ count($airportList) }}</p>
+                        <p class="mt-0.5 text-xs font-bold text-slate-900">Bandara</p>
+                        <p class="text-[11px] text-slate-500">Sabang – Merauke</p>
+                    </div>
+                    <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                        <p class="text-2xl font-extrabold text-sky-600">6</p>
+                        <p class="mt-0.5 text-xs font-bold text-slate-900">Maskapai</p>
+                        <p class="text-[11px] text-slate-500">Rute lengkap</p>
+                    </div>
+                    <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                        <p class="text-2xl font-extrabold text-sky-600">15<span class="text-sm">mnt</span></p>
+                        <p class="mt-0.5 text-xs font-bold text-slate-900">Kursi ditahan</p>
+                        <p class="text-[11px] text-slate-500">Dijamin aman</p>
+                    </div>
+                </div>
             </div>
-            <div class="rounded-3xl bg-white border border-slate-100 p-6">
-                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 font-bold">2</span>
-                <h3 class="mt-4 font-semibold text-slate-900">Pilih kursi &amp; isi data</h3>
-                <p class="mt-2 text-sm text-slate-600">Kursi ditahan 15 menit untukmu selama proses pemesanan.</p>
-            </div>
-            <div class="rounded-3xl bg-white border border-slate-100 p-6">
-                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-700 font-bold">3</span>
-                <h3 class="mt-4 font-semibold text-slate-900">Bayar &amp; dapat e-ticket</h3>
-                <p class="mt-2 text-sm text-slate-600">Pilih metode pembayaran, lalu e-ticket siap diunduh dan dicetak.</p>
+
+            <div class="overflow-hidden rounded-3xl border border-slate-100 shadow-md">
+                <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=800&auto=format&fit=crop" alt="Penerbangan Nusantara" class="w-full h-72 sm:h-80 object-cover">
             </div>
         </div>
     </section>
 
-    {{-- CTA penutup --}}
-    <section class="py-10">
-        <div class="rounded-3xl bg-slate-900 p-8 sm:p-12 text-white flex flex-wrap items-center justify-between gap-6">
-            <div>
-                <h2 class="text-2xl sm:text-3xl font-bold">Siap berangkat?</h2>
-                <p class="mt-2 text-slate-300">Mulai cari tiketmu sekarang — tidak perlu antre.</p>
+    {{-- Testimoni Penumpang Jak Sabee --}}
+    <section class="mt-16 mb-6">
+        <div class="text-center max-w-xl mx-auto mb-8">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950">Testimoni Penumpang Jak Sabee</h2>
+            <p class="text-sm text-slate-500 mt-1.5">Apa kata mereka tentang pengalaman terbang bersama kami</p>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-3">
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+                <div>
+                    <p class="text-amber-400 text-sm mb-3">★★★★★</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">“Pemesanan sangat cepat, lancar dari cari tiket sampai E-Ticket dengan QR Code siap pindai saat check-in.”</p>
+                </div>
+                <div class="flex items-center gap-3 mt-5 pt-4 border-t border-slate-100">
+                    <div class="w-9 h-9 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center">TR</div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-900">Teuku Muhammad Rizky</p>
+                        <p class="text-[11px] text-slate-400">Banda Aceh</p>
+                    </div>
+                </div>
             </div>
-            <a href="{{ route('flights.index') }}"
-               class="px-6 py-3.5 rounded-xl bg-sky-500 text-white font-semibold hover:bg-sky-400">
-                Cari Tiket
-            </a>
+
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+                <div>
+                    <p class="text-amber-400 text-sm mb-3">★★★★★</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">“Suka sekali dengan denah kursi dan simulator bayarnya, sangat mudah dan transparan tanpa biaya tersembunyi.”</p>
+                </div>
+                <div class="flex items-center gap-3 mt-5 pt-4 border-t border-slate-100">
+                    <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">CA</div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-900">Cut Putri Amanda</p>
+                        <p class="text-[11px] text-slate-400">Jakarta</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+                <div>
+                    <p class="text-amber-400 text-sm mb-3">★★★★★</p>
+                    <p class="text-sm text-slate-600 leading-relaxed">“Mantap, real-time seat locking aman tanpa double booking. Antarmukanya bersih dan nyaman dipakai.”</p>
+                </div>
+                <div class="flex items-center gap-3 mt-5 pt-4 border-t border-slate-100">
+                    <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 font-bold text-xs flex items-center justify-center">IS</div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-900">Ihsan Saputra</p>
+                        <p class="text-[11px] text-slate-400">Yogyakarta</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 @endsection
