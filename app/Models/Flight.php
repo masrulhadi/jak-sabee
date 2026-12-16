@@ -114,26 +114,31 @@ class Flight extends Model
     // Relasi
     // ---------------------------------------------------------------------
 
+    /** @return BelongsTo<Airline, $this> */
     public function airline(): BelongsTo
     {
         return $this->belongsTo(Airline::class);
     }
 
+    /** @return BelongsTo<Airport, $this> */
     public function originAirport(): BelongsTo
     {
         return $this->belongsTo(Airport::class, 'origin_airport_id');
     }
 
+    /** @return BelongsTo<Airport, $this> */
     public function destinationAirport(): BelongsTo
     {
         return $this->belongsTo(Airport::class, 'destination_airport_id');
     }
 
+    /** @return HasMany<FlightSeat, $this> */
     public function seats(): HasMany
     {
         return $this->hasMany(FlightSeat::class);
     }
 
+    /** @return HasMany<Booking, $this> */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
@@ -379,6 +384,35 @@ class Flight extends Model
     public function effectiveArrivalTime(): ?Carbon
     {
         return $this->eta ?? $this->arrival_time;
+    }
+
+    /**
+     * Waktu keberangkatan efektif sebagai instan UTC absolut (ETD bila delay).
+     * Dipakai untuk menghitung posisi pesawat pada peta live.
+     */
+    public function effectiveDepartureTimeUtc(): ?Carbon
+    {
+        if ($this->effectiveDepartureTime() === null) {
+            return null;
+        }
+
+        $tz = $this->originAirport?->zone() ?? Airport::TZ_WIB;
+
+        return $this->asLocalInstant($this->effectiveDepartureTime(), $tz);
+    }
+
+    /**
+     * Waktu ketibaan efektif sebagai instan UTC absolut (ETA bila delay).
+     */
+    public function effectiveArrivalTimeUtc(): ?Carbon
+    {
+        if ($this->effectiveArrivalTime() === null) {
+            return null;
+        }
+
+        $tz = $this->destinationAirport?->zone() ?? Airport::TZ_WIB;
+
+        return $this->asLocalInstant($this->effectiveArrivalTime(), $tz);
     }
 
     /**

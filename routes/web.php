@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\FlightController as AdminFlightController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\FlightController;
+use App\Http\Controllers\LiveFlightController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Middleware\AdminMiddleware;
@@ -25,6 +26,12 @@ Route::get('/', function () {
 // Beranda: pencarian penerbangan (one-way domestik).
 Route::get('/beranda', [FlightController::class, 'index'])->name('flights.index');
 Route::get('/flights', [FlightController::class, 'search'])->name('flights.search');
+
+// Peta live keberangkatan (publik, read-only).
+Route::get('/peta', [LiveFlightController::class, 'page'])->name('flights.map');
+Route::get('/peta/live', [LiveFlightController::class, 'positions'])
+    ->middleware('throttle:60,1')
+    ->name('flights.live');
 
 // Redirect login/register sukses ke beranda pencarian tiket.
 Route::get('/dashboard', function () {

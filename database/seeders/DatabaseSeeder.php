@@ -44,6 +44,7 @@ class DatabaseSeeder extends Seeder
             AirportSeeder::class,
             AirlineSeeder::class,
             FlightSeeder::class,
+            LiveFlightDemoSeeder::class,
             BookingSeeder::class,
         ]);
     }
