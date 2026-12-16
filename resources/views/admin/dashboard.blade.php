@@ -10,7 +10,6 @@
             <div class="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3zM17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2m-6 7h6"></path></svg>
             </div>
-            <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">+12%</span>
         </div>
         <h3 class="text-slate-500 text-sm font-medium">Total Pendapatan</h3>
         <p class="text-2xl font-bold text-slate-900 mt-1">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</p>
@@ -53,7 +52,7 @@
 <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
     <div class="p-6 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-900">Monitoring Transaksi Terbaru</h3>
-        <a href="#" class="text-sky-600 text-sm font-medium hover:underline">Lihat Semua</a>
+        <span class="text-sm text-slate-500">{{ $recentBookings->count() }} transaksi terakhir</span>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-left">
@@ -68,21 +67,32 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm">
-                <tr class="hover:bg-slate-50 transition-colors">
-                    <td class="px-6 py-4 font-mono font-medium text-slate-900">JSB-8924AX</td>
-                    <td class="px-6 py-4">Budi S.</td>
-                    <td class="px-6 py-4">GA-143 (BTJ -> CGK)</td>
-                    <td class="px-6 py-4 font-semibold text-slate-900">Rp 1.450.000</td>
-                    <td class="px-6 py-4">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Paid</span>
-                    </td>
-                    <td class="px-6 py-4 text-right">
-                        <button class="text-slate-400 hover:text-slate-600">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
-                        </button>
-                    </td>
-                </tr>
-                <!-- Repeat for more rows -->
+                @forelse ($recentBookings as $booking)
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 font-mono font-medium text-slate-900">{{ $booking->booking_code }}</td>
+                        <td class="px-6 py-4">{{ $booking->user?->name ?? '—' }}</td>
+                        <td class="px-6 py-4">
+                            {{ $booking->flight?->flight_number ?? '—' }}
+                            ({{ $booking->flight?->originAirport?->code ?? '?' }} &rarr; {{ $booking->flight?->destinationAirport?->code ?? '?' }})
+                        </td>
+                        <td class="px-6 py-4 font-semibold text-slate-900">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium {{ $booking->statusBadgeClass() }}">{{ $booking->statusLabel() }}</span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            @if ($booking->flight)
+                                <a href="{{ route('admin.flights.manifest', $booking->flight_id) }}"
+                                   class="text-sky-600 text-sm font-medium hover:underline">Lihat Manifes</a>
+                            @else
+                                <span class="text-slate-400 text-sm">—</span>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="px-6 py-8 text-center text-slate-500">Belum ada transaksi.</td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
     </div>

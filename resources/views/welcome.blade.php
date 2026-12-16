@@ -3,6 +3,8 @@
 @section('title', 'Jak Sabee.com — Pesan Tiket Pesawat Domestik dengan Mudah')
 
 @section('content')
+    @php($airportCount = \App\Models\Airport::count())
+
     {{-- Hero --}}
     <section class="py-10 sm:py-16">
         <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-center">
@@ -37,7 +39,7 @@
                 <dl class="mt-10 grid grid-cols-3 gap-4 max-w-lg">
                     <div class="rounded-2xl bg-white border border-slate-100 p-4">
                         <dt class="text-xs text-slate-500">Bandara</dt>
-                        <dd class="text-2xl font-bold text-slate-900">38</dd>
+                        <dd class="text-2xl font-bold text-slate-900">{{ $airportCount }}</dd>
                     </div>
                     <div class="rounded-2xl bg-white border border-slate-100 p-4">
                         <dt class="text-xs text-slate-500">Maskapai</dt>

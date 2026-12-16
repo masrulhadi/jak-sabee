@@ -80,6 +80,40 @@
             </div>
         </div>
 
+        {{-- Delay opsional: kosongkan ETD untuk menghapus delay. --}}
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-4">
+            <div>
+                <p class="text-sm font-semibold text-amber-800">Delay Penerbangan (opsional)</p>
+                <p class="text-xs text-amber-700">Isi ETD bila keberangkatan mundur. Kode alasan wajib diisi saat ETD lebih lambat dari jadwal.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ETD (Perkiraan Berangkat)</label>
+                    <input type="datetime-local" name="etd" value="{{ old('etd', $flight->etd?->format('Y-m-d\TH:i')) }}"
+                        class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">ETA (Perkiraan Tiba)</label>
+                    <input type="datetime-local" name="eta" value="{{ old('eta', $flight->eta?->format('Y-m-d\TH:i')) }}"
+                        class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Kode Alasan Delay</label>
+                <select name="delay_code" class="w-full rounded-xl border-slate-300 focus:border-sky-600 focus:ring-sky-600">
+                    <option value="">— Tidak ada delay —</option>
+                    @foreach (\App\Models\Flight::DELAY_CODES as $code => $reason)
+                        <option value="{{ $code }}" @selected((string) old('delay_code', $flight->delay_code) === (string) $code)>
+                            {{ $code }} — {{ $reason }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-amber-700 mt-1">ETA hanya berlaku bila ETD diisi, dan harus setelah ETD.</p>
+            </div>
+        </div>
+
         <div class="flex items-center space-x-3 pt-2">
             <button type="submit" class="px-5 py-2.5 bg-slate-950 text-white rounded-xl font-medium hover:bg-slate-800 transition-colors">Perbarui</button>
             <a href="{{ route('admin.flights.index') }}" class="px-5 py-2.5 text-slate-600 rounded-xl hover:bg-slate-100 transition-colors">Batal</a>
