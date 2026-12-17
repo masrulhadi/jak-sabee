@@ -354,16 +354,19 @@
         window.__radarTheme = theme;
 
         const COLORS = {
-            light: { active: '#0284c7', inactive: '#94a3b8', airport: '#0284c7' },
-            dark: { active: '#38bdf8', inactive: '#64748b', airport: '#0ea5e9' },
+            light: { active: '#0284c7', inactive: '#64748b', airport: '#0284c7', idleOpacity: 0.55 },
+            dark: { active: '#38bdf8', inactive: '#94a3b8', airport: '#0ea5e9', idleOpacity: 0.5 },
         };
 
+        // Basemap Esri Gray Canvas: gratis, tanpa API key, dan tersedia versi
+        // terang maupun gelap. (CartoDB sekarang menampilkan watermark
+        // "API KEY REQUIRED" untuk pemakaian tanpa key.)
         const TILES = {
-            light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-            dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+            light: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+            dark: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
         };
-        const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-            + ' &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
+        const ATTRIBUTION = 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>'
+            + ', HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
 
         const map = L.map('map', {
             center: [center.lat, center.lng],
@@ -383,7 +386,6 @@
             }
 
             tileLayer = L.tileLayer(TILES[nextTheme], {
-                subdomains: 'abcd',
                 maxZoom: 19,
                 attribution: ATTRIBUTION,
                 className: 'radar-tiles',
@@ -500,16 +502,16 @@
 
                     const line = L.polyline(points, {
                         color: COLORS[theme].inactive,
-                        weight: 1.2,
-                        opacity: 0.4,
-                        dashArray: '2 8',
+                        weight: 1.6,
+                        opacity: COLORS[theme].idleOpacity,
+                        dashArray: '5 8',
                         interactive: false,
                         className: 'radar-arc',
                     }).addTo(map);
 
                     const flow = L.polyline(points, {
-                        color: '#38bdf8',
-                        weight: 2.6,
+                        color: COLORS[theme].active,
+                        weight: 3.2,
                         opacity: 0,
                         dashArray: '7 14',
                         interactive: false,
@@ -541,10 +543,14 @@
                 const isActive = activeId !== null && route.flightIds.has(activeId);
 
                 route.line.setStyle(isActive
-                    ? { color: COLORS[theme].active, weight: 3, opacity: 0.95, dashArray: null }
-                    : { color: COLORS[theme].inactive, weight: 1.2, opacity: 0.4, dashArray: '2 8' });
+                    ? { color: COLORS[theme].active, weight: 3.2, opacity: 1, dashArray: null }
+                    : { color: COLORS[theme].inactive, weight: 1.6, opacity: COLORS[theme].idleOpacity, dashArray: '5 8' });
 
-                route.flow.setStyle({ opacity: isActive ? 0.9 : 0 });
+                route.flow.setStyle({
+                    color: COLORS[theme].active,
+                    opacity: isActive ? 1 : 0,
+                    dashArray: '7 14',
+                });
 
                 if (isActive) {
                     route.line.bringToFront();

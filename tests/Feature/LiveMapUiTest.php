@@ -7,8 +7,8 @@ use Tests\TestCase;
 
 /**
  * Kontrak tampilan peta live (Flight Radar):
- *  - basemap CartoDB Positron sebagai default, Dark Matter untuk mode radar
- *  - atribusi OpenStreetMap + CARTO tetap tampil
+ *  - basemap Esri Gray Canvas (terang & gelap), gratis tanpa API key
+ *  - atribusi Esri + OpenStreetMap tetap tampil
  *  - hook JavaScript (tema, rute lengkung, marker SVG, daftar) tidak hilang
  *
  * Endpoint API dan perhitungan posisi diuji terpisah di LiveDepartureMapTest.
@@ -26,13 +26,16 @@ class LiveMapUiTest extends TestCase
     {
         $html = $this->mapHtml();
 
-        $this->assertStringContainsString('basemaps.cartocdn.com/light_all', $html);
-        $this->assertStringContainsString('basemaps.cartocdn.com/dark_all', $html);
+        // Esri Gray Canvas: tanpa API key dan tanpa watermark.
+        $this->assertStringContainsString('server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base', $html);
+        $this->assertStringContainsString('server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base', $html);
+        $this->assertStringNotContainsString('basemaps.cartocdn.com', $html);
+        $this->assertStringNotContainsString('carto.com/attributions', $html);
         $this->assertStringContainsString('radar-theme-toggle', $html);
 
         // Atribusi wajib tetap ada.
         $this->assertStringContainsString('OpenStreetMap', $html);
-        $this->assertStringContainsString('carto.com/attributions', $html);
+        $this->assertStringContainsString('esri.com', $html);
     }
 
     public function test_peta_memakai_rute_lengkung_dan_marker_svg(): void
@@ -44,6 +47,10 @@ class LiveMapUiTest extends TestCase
         $this->assertStringContainsString('radar-arc-flow', $html);
         $this->assertStringContainsString('greatCirclePoints', $html);
         $this->assertStringContainsString('requestAnimationFrame', $html);
+
+        // Rute digambar dari seluruh daftar penerbangan aktif, bukan hanya
+        // yang berstatus airborne.
+        $this->assertStringContainsString('syncRoutes(flights)', $html);
     }
 
     public function test_daftar_penerbangan_punya_hook_dan_scrollbar_rapi(): void
