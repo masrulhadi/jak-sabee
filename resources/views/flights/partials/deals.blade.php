@@ -14,8 +14,8 @@
             'airlines' => 2,
             'carrier' => 'Indonesia AirAsia · QZ-752',
             'badge' => 'Favorit wisata',
-            'image' => 'bali.svg',
-            'alt' => 'Ilustrasi Pura Bali',
+            'image' => 'hero-bali.webp',
+            'alt' => 'Pemandangan destinasi wisata Bali',
         ],
         [
             'origin' => 'BTJ',
@@ -28,8 +28,8 @@
             'airlines' => 2,
             'carrier' => 'Batik Air · ID-6891',
             'badge' => 'Rute unggulan',
-            'image' => 'banda-aceh.svg',
-            'alt' => 'Ilustrasi Masjid Baiturrahman Banda Aceh',
+            'image' => 'hero-banda-aceh.webp',
+            'alt' => 'Pemandangan destinasi wisata Banda Aceh',
         ],
         [
             'origin' => 'CGK',
@@ -42,8 +42,8 @@
             'airlines' => 2,
             'carrier' => 'Citilink · QG-812',
             'badge' => 'Hemat minggu ini',
-            'image' => 'yogyakarta.svg',
-            'alt' => 'Ilustrasi Candi Borobudur Yogyakarta',
+            'image' => 'hero-jogja.webp',
+            'alt' => 'Pemandangan destinasi wisata Yogyakarta',
         ],
     ];
 @endphp
@@ -58,10 +58,10 @@
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         @foreach ($deals as $deal)
             <article class="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-xl">
-                <div class="relative h-44 overflow-hidden bg-sky-50">
+                <div class="relative h-44 overflow-hidden bg-slate-100">
                     <img src="{{ asset('images/destinations/'.$deal['image']) }}"
-                         alt="{{ $deal['alt'] }}" width="480" height="320" loading="lazy"
-                         class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
+                         alt="{{ $deal['alt'] }}" width="480" height="320" loading="lazy" decoding="async"
+                         class="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105">
                     <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-slate-800 shadow-sm">{{ $deal['badge'] }}</span>
                     <span class="absolute right-3 top-3 rounded-full bg-slate-950/85 px-2.5 py-1 text-[11px] font-bold tracking-wide text-white">
                         {{ $deal['origin'] }} → {{ $deal['destination'] }}
@@ -97,7 +97,7 @@
                            @click.prevent="pick('{{ $deal['destination'] }}', '{{ $deal['origin'] }}')"
                            class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-950 hover:bg-slate-950 hover:text-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 active:translate-y-0 active:scale-95">
                             Pesan Sekarang
-                            <span aria-hidden="true">&rarr;</span>
+                            <span aria-hidden="true">→</span>
                         </a>
                     </div>
                 </div>

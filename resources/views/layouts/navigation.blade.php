@@ -5,8 +5,11 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                    <a href="{{ route('dashboard') }}"
+                       class="group inline-flex items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+                        <img src="{{ asset('favicon.svg') }}" alt="" width="36" height="36"
+                             class="block h-9 w-9 shrink-0 rounded-xl shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
+                        <span class="text-lg font-extrabold tracking-tight text-slate-950"><span class="text-sky-600">Jak</span> Sabee<span class="text-slate-400">.com</span></span>
                     </a>
                 </div>
 
