@@ -12,10 +12,6 @@
                     Flight Radar
                 </p>
                 <h1 class="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">Peta Live Keberangkatan</h1>
-                <p class="mt-1 max-w-2xl text-sm text-slate-500">
-                    Posisi pesawat dihitung dari jadwal, delay, dan koordinat bandara. Data disegarkan otomatis
-                    setiap {{ $pollSeconds }} detik.
-                </p>
             </div>
             <div class="flex items-center gap-3">
                 <span id="map-status"
@@ -126,22 +122,6 @@
                 </div>
             </div>
         </div>
-
-        {{-- Catatan kaki --}}
-        <div class="mt-6 grid gap-4 text-xs text-slate-500 sm:grid-cols-3">
-            <div class="rounded-2xl border border-slate-100 bg-white p-4">
-                <p class="font-semibold text-slate-700">Pesawat di udara</p>
-                <p class="mt-1">Ikon berdenyut menandai pesawat yang sedang terbang; arah ikon mengikuti bearing rute.</p>
-            </div>
-            <div class="rounded-2xl border border-slate-100 bg-white p-4">
-                <p class="font-semibold text-slate-700">Di-landed asal</p>
-                <p class="mt-1">Ikon abu-abu menandai penerbangan terjadwal yang berangkat dalam 3 jam ke depan.</p>
-            </div>
-            <div class="rounded-2xl border border-slate-100 bg-white p-4">
-                <p class="font-semibold text-slate-700">Mode radar gelap</p>
-                <p class="mt-1">Tombol di sudut peta menukar basemap ke tema gelap untuk presentasi.</p>
-            </div>
-        </div>
     </div>
 @endsection
 
@@ -178,8 +158,14 @@
     .radar-dark .leaflet-bar a { background: #0f172a; color: #e2e8f0; border-bottom-color: #1e293b !important; }
     .radar-dark .leaflet-bar a:hover { background: #1e293b; color: #7dd3fc; }
 
-    /* ---------- Rute lengkung (great circle) ---------- */
+    /* ---------- Rute lengkung (Bézier) ---------- */
     .radar-arc { stroke-linecap: round; }
+    .radar-arc-shadow {
+        stroke-linecap: round;
+        filter: blur(1.6px);
+        transform: translateY(3px);
+        pointer-events: none;
+    }
     .radar-arc-flow {
         stroke-linecap: round;
         animation: radar-dash 1.6s linear infinite;
@@ -343,6 +329,7 @@
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const THEME_KEY = 'jaksabee-radar-theme';
         const MOVE_MS = reduceMotion ? 0 : 1200;
+        const JITTER_RADIUS_PX = 24;
 
         let theme = (() => {
             try {
@@ -354,8 +341,8 @@
         window.__radarTheme = theme;
 
         const COLORS = {
-            light: { active: '#0284c7', inactive: '#64748b', airport: '#0284c7', idleOpacity: 0.55 },
-            dark: { active: '#38bdf8', inactive: '#94a3b8', airport: '#0ea5e9', idleOpacity: 0.5 },
+            light: { active: '#0284c7', inactive: '#64748b', airport: '#0284c7', idleOpacity: 0.55, shadowOpacity: 0.1 },
+            dark: { active: '#38bdf8', inactive: '#94a3b8', airport: '#0ea5e9', idleOpacity: 0.5, shadowOpacity: 0.28 },
         };
 
         // Basemap Esri Gray Canvas: gratis, tanpa API key, dan tersedia versi
@@ -408,10 +395,13 @@
         let hoveredId = null;
 
         const markers = new Map();      // id -> { marker, current, from, target, startedAt, bearing, data }
-        const routes = new Map();       // 'CGK-DPS' -> { line, flow, flightIds: Set }
+        const routes = new Map();       // 'CGK-DPS' -> { shadow, line, flow, flightIds: Set }
+        const routeGeometry = new Map(); // 'CGK-DPS' -> { points, origin, control, destination }
         const airportDots = new Map();  // code -> CircleMarker
         const routeLabels = [];         // CircleMarker tooltip bandara terpilih
         let flightsById = new Map();
+        let jitters = new Map();        // id -> { lat, lng } untuk pesawat di bandara yang sama
+        let initialFitDone = false;
 
         /* ---------- Utilitas ---------- */
         function escapeHtml(value) {
@@ -429,53 +419,165 @@
         }
 
         /**
-         * Titik-titik great circle (slerp vektor bola) — rumus sama dengan
-         * LiveFlightController::interpolate, supaya pesawat selalu berada
-         * tepat di atas garis rute yang digambar.
+         * Jarak sudut (derajat) antara dua koordinat — dipakai untuk menentukan
+         * seberapa tinggi lengkungan rute.
          */
-        function greatCirclePoints(origin, destination, steps) {
+        function angularDistanceDegrees(origin, destination) {
             const lat1 = toRadians(origin.lat);
-            const lng1 = toRadians(origin.lng);
             const lat2 = toRadians(destination.lat);
-            const lng2 = toRadians(destination.lng);
+            const deltaLat = lat2 - lat1;
+            const deltaLng = toRadians(destination.lng - origin.lng);
 
-            const x1 = Math.cos(lat1) * Math.cos(lng1);
-            const y1 = Math.cos(lat1) * Math.sin(lng1);
-            const z1 = Math.sin(lat1);
-            const x2 = Math.cos(lat2) * Math.cos(lng2);
-            const y2 = Math.cos(lat2) * Math.sin(lng2);
-            const z2 = Math.sin(lat2);
+            const a = Math.sin(deltaLat / 2) ** 2
+                + Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLng / 2) ** 2;
 
-            const dot = Math.min(1, Math.max(-1, x1 * x2 + y1 * y2 + z1 * z2));
-            const omega = Math.acos(dot);
+            return toDegrees(2 * Math.asin(Math.min(1, Math.sqrt(a))));
+        }
 
-            if (! Number.isFinite(omega) || omega < 1e-9) {
-                return [[origin.lat, origin.lng], [destination.lat, destination.lng]];
-            }
+        /**
+         * Rute sebagai kurva Bézier kuadratik. Titik kontrol berada di tengah
+         * rute lalu digeser ke utara sebanding jarak, sehingga lintasan
+         * melengkung ke atas seperti arc 3D di atas peta.
+         */
+        function bezierRoute(origin, destination, steps) {
+            const distance = angularDistanceDegrees(origin, destination);
+            const lift = Math.min(distance * 0.28, 6);
 
-            const sinOmega = Math.sin(omega);
+            const control = {
+                lat: (origin.lat + destination.lat) / 2 + lift,
+                lng: (origin.lng + destination.lng) / 2,
+            };
+
             const points = [];
 
             for (let index = 0; index <= steps; index += 1) {
-                const t = index / steps;
-                const a = Math.sin((1 - t) * omega) / sinOmega;
-                const b = Math.sin(t * omega) / sinOmega;
-
-                const x = a * x1 + b * x2;
-                const y = a * y1 + b * y2;
-                const z = a * z1 + b * z2;
-
-                points.push([
-                    toDegrees(Math.atan2(z, Math.sqrt(x * x + y * y))),
-                    toDegrees(Math.atan2(y, x)),
-                ]);
+                points.push(bezierPoint(origin, control, destination, index / steps));
             }
 
-            return points;
+            return { points, origin, control, destination };
+        }
+
+        function bezierPoint(origin, control, destination, t) {
+            const rest = 1 - t;
+
+            return [
+                rest * rest * origin.lat + 2 * rest * t * control.lat + t * t * destination.lat,
+                rest * rest * origin.lng + 2 * rest * t * control.lng + t * t * destination.lng,
+            ];
+        }
+
+        /**
+         * Arah ikon pesawat: tangen kurva Bézier, bukan garis lurus asal-tujuan.
+         */
+        function bezierBearing(origin, control, destination, t) {
+            const rest = 1 - t;
+            const deltaLat = 2 * rest * (control.lat - origin.lat) + 2 * t * (destination.lat - control.lat);
+            const deltaLng = 2 * rest * (control.lng - origin.lng) + 2 * t * (destination.lng - control.lng);
+
+            if (Math.abs(deltaLat) < 1e-9 && Math.abs(deltaLng) < 1e-9) {
+                return 0;
+            }
+
+            const [lat] = bezierPoint(origin, control, destination, t);
+            const bearing = toDegrees(Math.atan2(deltaLng * Math.cos(toRadians(lat)), deltaLat));
+
+            return (bearing + 360) % 360;
         }
 
         function routeKey(flight) {
             return `${flight.origin_code}-${flight.destination_code}`;
+        }
+
+        /**
+         * Geometri kurva per rute (cache), supaya garis dan ikon pesawat selalu
+         * memakai kurva yang sama.
+         */
+        function geometryFor(flight) {
+            const key = routeKey(flight);
+
+            if (routeGeometry.has(key)) {
+                return routeGeometry.get(key);
+            }
+
+            const origin = airportCoords[flight.origin_code];
+            const destination = airportCoords[flight.destination_code];
+
+            if (! origin || ! destination) {
+                return null;
+            }
+
+            const geometry = bezierRoute(origin, destination, 56);
+            routeGeometry.set(key, geometry);
+
+            return geometry;
+        }
+
+        /**
+         * Posisi pesawat di sepanjang kurva + bearing tangen. Jitter diterapkan
+         * untuk pesawat yang masih di bandara asal agar ikon tidak menumpuk.
+         */
+        function displayPosition(flight) {
+            const geometry = geometryFor(flight);
+
+            if (! geometry) {
+                return { lat: flight.lat, lng: flight.lng, bearing: flight.bearing };
+            }
+
+            const t = Math.min(1, Math.max(0, (flight.progress || 0) / 100));
+            const [lat, lng] = bezierPoint(geometry.origin, geometry.control, geometry.destination, t);
+            const jitter = jitters.get(flight.id);
+
+            return {
+                lat: jitter ? jitter.lat : lat,
+                lng: jitter ? jitter.lng : lng,
+                bearing: bezierBearing(geometry.origin, geometry.control, geometry.destination, t),
+            };
+        }
+
+        /**
+         * Sebar ikon pesawat yang masih di bandara asal yang sama secara
+         * melingkar. Offset dijaga tetap ~24 px di layar (bukan derajat tetap),
+         * karena 0.12° hanya ~1 px pada zoom Indonesia dan ikon tetap menumpuk.
+         * Dihitung ulang setiap zoom supaya jarak antar ikon konsisten.
+         */
+        function computeJitters(flights) {
+            const groups = new Map();
+
+            flights.forEach((flight) => {
+                if (flight.phase === 'airborne') {
+                    return;
+                }
+
+                const bucket = groups.get(flight.origin_code) || [];
+                bucket.push(flight);
+                groups.set(flight.origin_code, bucket);
+            });
+
+            const zoom = map.getZoom();
+            const next = new Map();
+
+            groups.forEach((bucket, code) => {
+                const origin = airportCoords[code];
+
+                if (! origin || bucket.length < 2) {
+                    return;
+                }
+
+                const anchor = map.project([origin.lat, origin.lng], zoom);
+
+                bucket.forEach((flight, index) => {
+                    const angle = (2 * Math.PI * index) / bucket.length - Math.PI / 2;
+                    const shifted = anchor.add(L.point(
+                        Math.cos(angle) * JITTER_RADIUS_PX,
+                        Math.sin(angle) * JITTER_RADIUS_PX
+                    ));
+                    const latlng = map.unproject(shifted, zoom);
+
+                    next.set(flight.id, { lat: latlng.lat, lng: latlng.lng });
+                });
+            });
+
+            jitters = next;
         }
 
         /* ---------- Rute lengkung ---------- */
@@ -485,10 +587,9 @@
             routes.forEach((route) => { route.flightIds.clear(); });
 
             flights.forEach((flight) => {
-                const origin = airportCoords[flight.origin_code];
-                const destination = airportCoords[flight.destination_code];
+                const geometry = geometryFor(flight);
 
-                if (! origin || ! destination) {
+                if (! geometry) {
                     return;
                 }
 
@@ -498,9 +599,15 @@
                 let route = routes.get(key);
 
                 if (! route) {
-                    const points = greatCirclePoints(origin, destination, 64);
+                    const shadow = L.polyline(geometry.points, {
+                        color: '#0f172a',
+                        weight: 4.5,
+                        opacity: COLORS[theme].shadowOpacity,
+                        interactive: false,
+                        className: 'radar-arc-shadow',
+                    }).addTo(map);
 
-                    const line = L.polyline(points, {
+                    const line = L.polyline(geometry.points, {
                         color: COLORS[theme].inactive,
                         weight: 1.6,
                         opacity: COLORS[theme].idleOpacity,
@@ -509,7 +616,7 @@
                         className: 'radar-arc',
                     }).addTo(map);
 
-                    const flow = L.polyline(points, {
+                    const flow = L.polyline(geometry.points, {
                         color: COLORS[theme].active,
                         weight: 3.2,
                         opacity: 0,
@@ -518,7 +625,7 @@
                         className: 'radar-arc-flow',
                     }).addTo(map);
 
-                    route = { line, flow, flightIds: new Set() };
+                    route = { shadow, line, flow, flightIds: new Set() };
                     routes.set(key, route);
                 }
 
@@ -530,9 +637,11 @@
                     return;
                 }
 
+                map.removeLayer(route.shadow);
                 map.removeLayer(route.line);
                 map.removeLayer(route.flow);
                 routes.delete(key);
+                routeGeometry.delete(key);
             });
         }
 
@@ -541,6 +650,10 @@
 
             routes.forEach((route) => {
                 const isActive = activeId !== null && route.flightIds.has(activeId);
+
+                route.shadow.setStyle({
+                    opacity: isActive ? COLORS[theme].shadowOpacity * 1.8 : COLORS[theme].shadowOpacity,
+                });
 
                 route.line.setStyle(isActive
                     ? { color: COLORS[theme].active, weight: 3.2, opacity: 1, dashArray: null }
@@ -553,10 +666,44 @@
                 });
 
                 if (isActive) {
+                    route.shadow.bringToFront();
                     route.line.bringToFront();
                     route.flow.bringToFront();
                 }
             });
+        }
+
+        /* ---------- Pandangan awal ---------- */
+        function networkBounds() {
+            const bounds = L.latLngBounds([]);
+
+            Object.values(airportCoords).forEach((coordinate) => {
+                bounds.extend([coordinate.lat, coordinate.lng]);
+            });
+
+            routeGeometry.forEach((geometry) => {
+                geometry.points.forEach((point) => bounds.extend(point));
+            });
+
+            return bounds;
+        }
+
+        function fitNetwork(animate) {
+            const bounds = networkBounds();
+
+            if (! bounds.isValid()) {
+                map.setView([center.lat, center.lng], center.zoom);
+
+                return;
+            }
+
+            const options = { padding: [36, 36], maxZoom: 6 };
+
+            if (animate && ! reduceMotion) {
+                map.flyToBounds(bounds, { ...options, duration: 0.9 });
+            } else {
+                map.fitBounds(bounds, options);
+            }
         }
 
         /* ---------- Titik bandara ---------- */
@@ -641,12 +788,12 @@
             + '<path d="M12 2.2c.7 0 1.2.6 1.2 1.3v5.1l7.6 4.4c.3.2.5.5.5.9v1.4l-8.1-2.3v4.6l2.4 1.8c.1.1.2.2.2.4V21l-3.8-1.1L8.2 21v-1.2c0-.2.1-.3.2-.4l2.4-1.8v-4.6L2.7 15.3v-1.4c0-.4.2-.7.5-.9l7.6-4.4V3.5c0-.7.5-1.3 1.2-1.3z"/>'
             + '</svg>';
 
-        function planeIcon(flight) {
+        function planeIcon(flight, bearing) {
             const airborne = flight.phase === 'airborne';
 
             return L.divIcon({
                 className: 'radar-plane-icon',
-                html: `<div class="radar-plane ${airborne ? 'is-airborne' : 'is-ground'}" style="--bearing: ${flight.bearing}deg">`
+                html: `<div class="radar-plane ${airborne ? 'is-airborne' : 'is-ground'}" style="--bearing: ${bearing}deg">`
                     + '<span class="radar-plane-pulse"></span>'
                     + `<span class="radar-plane-glyph">${PLANE_SVG}</span>`
                     + '</div>',
@@ -656,7 +803,7 @@
             });
         }
 
-        function updatePlaneElement(entry, flight) {
+        function updatePlaneElement(entry, flight, bearing) {
             const el = entry.marker.getElement();
 
             if (! el) {
@@ -671,7 +818,6 @@
 
             // Normalisasi putaran agar pesawat tidak berputar jauh saat
             // bearing berubah dari 350° ke 10°.
-            let bearing = flight.bearing;
             if (typeof entry.bearing === 'number') {
                 const delta = ((bearing - entry.bearing + 540) % 360) - 180;
                 bearing = entry.bearing + delta;
@@ -724,12 +870,13 @@
             flights.forEach((flight) => {
                 active.add(flight.id);
 
-                const position = [flight.lat, flight.lng];
+                const display = displayPosition(flight);
+                const position = [display.lat, display.lng];
                 let entry = markers.get(flight.id);
 
                 if (! entry) {
                     const marker = L.marker(position, {
-                        icon: planeIcon(flight),
+                        icon: planeIcon(flight, display.bearing),
                         riseOnHover: true,
                         keyboard: false,
                     })
@@ -745,11 +892,11 @@
 
                     entry = {
                         marker,
-                        current: { lat: flight.lat, lng: flight.lng },
+                        current: { lat: display.lat, lng: display.lng },
                         from: null,
                         target: null,
                         startedAt: 0,
-                        bearing: flight.bearing,
+                        bearing: display.bearing,
                         data: flight,
                     };
 
@@ -759,11 +906,11 @@
                 }
 
                 entry.from = { lat: entry.current.lat, lng: entry.current.lng };
-                entry.target = { lat: flight.lat, lng: flight.lng };
+                entry.target = { lat: display.lat, lng: display.lng };
                 entry.startedAt = performance.now();
                 entry.data = flight;
 
-                updatePlaneElement(entry, flight);
+                updatePlaneElement(entry, flight, display.bearing);
                 entry.marker.setPopupContent(popupContent(flight));
             });
 
@@ -774,6 +921,26 @@
 
                 map.removeLayer(entry.marker);
                 markers.delete(id);
+            });
+        }
+
+        /**
+         * Setelah zoom berubah, jitter (yang dihitung dalam piksel) berubah,
+         * jadi semua marker digeser halus ke posisi barunya.
+         */
+        function repositionMarkers() {
+            markers.forEach((entry) => {
+                if (! entry.data) {
+                    return;
+                }
+
+                const display = displayPosition(entry.data);
+
+                entry.from = { lat: entry.current.lat, lng: entry.current.lng };
+                entry.target = { lat: display.lat, lng: display.lng };
+                entry.startedAt = performance.now();
+
+                updatePlaneElement(entry, entry.data, display.bearing);
             });
         }
 
@@ -921,7 +1088,8 @@
             showRouteLabels(flight);
 
             const zoom = Math.max(map.getZoom(), 6);
-            const position = [flight.lat, flight.lng];
+            const display = displayPosition(flight);
+            const position = entry ? [entry.current.lat, entry.current.lng] : [display.lat, display.lng];
 
             if (options.fly !== false) {
                 if (reduceMotion) {
@@ -1013,6 +1181,10 @@
 
         map.on('zoomend', () => {
             zoomEl.textContent = 'Zoom ' + map.getZoom();
+
+            // Jitter dihitung dalam piksel, jadi ikut dihitung ulang saat zoom.
+            computeJitters(Array.from(flightsById.values()));
+            repositionMarkers();
         });
 
         /* ---------- Tema ---------- */
@@ -1049,12 +1221,7 @@
             setTheme,
             resetView() {
                 clearSelection();
-
-                if (reduceMotion) {
-                    map.setView([center.lat, center.lng], center.zoom);
-                } else {
-                    map.flyTo([center.lat, center.lng], center.zoom, { duration: 1 });
-                }
+                fitNetwork(true);
             },
         };
 
@@ -1081,12 +1248,18 @@
                 const flights = data.flights || [];
 
                 flightsById = new Map(flights.map((flight) => [flight.id, flight]));
+                computeJitters(flights);
 
                 syncAirports(flights);
                 syncRoutes(flights);
                 syncMarkers(flights);
                 renderList(flights);
                 paintRoutes();
+
+                if (! initialFitDone) {
+                    initialFitDone = true;
+                    fitNetwork(false);
+                }
 
                 countEl.textContent = data.count + ' penerbangan';
                 liveCountEl.textContent = String(

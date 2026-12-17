@@ -45,12 +45,32 @@ class LiveMapUiTest extends TestCase
         $this->assertStringContainsString('L.divIcon', $html);
         $this->assertStringContainsString('radar-plane-glyph', $html);
         $this->assertStringContainsString('radar-arc-flow', $html);
-        $this->assertStringContainsString('greatCirclePoints', $html);
+        $this->assertStringContainsString('radar-arc-shadow', $html);
+        $this->assertStringContainsString('bezierRoute', $html);
         $this->assertStringContainsString('requestAnimationFrame', $html);
 
         // Rute digambar dari seluruh daftar penerbangan aktif, bukan hanya
         // yang berstatus airborne.
         $this->assertStringContainsString('syncRoutes(flights)', $html);
+    }
+
+    public function test_pandangan_awal_mencakup_seluruh_jaringan(): void
+    {
+        $html = $this->mapHtml();
+
+        $this->assertStringContainsString('fitNetwork', $html);
+        $this->assertStringContainsString('fitBounds', $html);
+        $this->assertStringContainsString('computeJitters', $html);
+    }
+
+    public function test_tidak_ada_teks_kartu_penjelasan(): void
+    {
+        $html = $this->mapHtml();
+
+        $this->assertStringNotContainsString('Posisi pesawat dihitung dari jadwal', $html);
+        $this->assertStringNotContainsString('Di-landed asal', $html);
+        $this->assertStringNotContainsString('Mode radar gelap', $html);
+        $this->assertStringNotContainsString('Ikon berdenyut menandai', $html);
     }
 
     public function test_daftar_penerbangan_punya_hook_dan_scrollbar_rapi(): void
