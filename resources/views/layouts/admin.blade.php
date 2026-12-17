@@ -20,8 +20,11 @@
         <!-- Sidebar -->
         <aside class="w-64 bg-slate-950 text-white flex flex-col">
             <div class="p-6">
-                <a href="{{ route('admin.dashboard') }}" class="text-2xl font-bold tracking-tight">
-                    <span class="text-sky-400">Jak</span> Sabee
+                <a href="{{ route('admin.dashboard') }}"
+                   class="group inline-flex items-center gap-2.5 rounded-xl text-2xl font-bold tracking-tight text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+                    <img src="{{ asset('favicon.svg') }}" alt="" width="36" height="36"
+                         class="h-9 w-9 shrink-0 rounded-xl ring-1 ring-white/15 shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
+                    <span><span class="text-sky-400">Jak</span> Sabee</span>
                 </a>
             </div>
 

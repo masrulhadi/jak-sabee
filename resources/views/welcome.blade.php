@@ -120,7 +120,7 @@
                     <div class="flex flex-wrap items-center gap-3 pt-1">
                         <button type="button" @click="pick('BTJ', 'CGK')"
                                 class="group inline-flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-1.5 pr-3.5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md">
-                            <img src="{{ asset('images/destinations/banda-aceh.svg') }}" alt="" width="480" height="320" class="h-9 w-9 rounded-xl object-cover">
+                            <img src="{{ asset('images/destinations/hero-banda-aceh.webp') }}" alt="" width="480" height="320" decoding="async" class="h-9 w-9 rounded-xl bg-slate-100 object-cover object-center">
                             <span>
                                 <span class="block text-xs font-bold text-slate-900">BTJ · Banda Aceh</span>
                                 <span class="block text-[10px] text-slate-400">Serambi Mekkah</span>
@@ -128,7 +128,7 @@
                         </button>
                         <button type="button" @click="pick('CGK', 'KNO')"
                                 class="group inline-flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-1.5 pr-3.5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md">
-                            <img src="{{ asset('images/destinations/jakarta.svg') }}" alt="" width="480" height="320" class="h-9 w-9 rounded-xl object-cover">
+                            <img src="{{ asset('images/destinations/hero-jakarta.webp') }}" alt="" width="480" height="320" decoding="async" class="h-9 w-9 rounded-xl bg-slate-100 object-cover object-center">
                             <span>
                                 <span class="block text-xs font-bold text-slate-900">CGK · Jakarta</span>
                                 <span class="block text-[10px] text-slate-400">Hub nasional</span>
@@ -136,7 +136,7 @@
                         </button>
                         <button type="button" @click="pick('DPS', 'CGK')"
                                 class="group inline-flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-1.5 pr-3.5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md">
-                            <img src="{{ asset('images/destinations/bali.svg') }}" alt="" width="480" height="320" class="h-9 w-9 rounded-xl object-cover">
+                            <img src="{{ asset('images/destinations/hero-bali.webp') }}" alt="" width="480" height="320" decoding="async" class="h-9 w-9 rounded-xl bg-slate-100 object-cover object-center">
                             <span>
                                 <span class="block text-xs font-bold text-slate-900">DPS · Denpasar</span>
                                 <span class="block text-[10px] text-slate-400">Pulau Dewata</span>
@@ -162,14 +162,17 @@
                 </div>
 
                 <div class="relative lg:col-span-5">
-                    <div aria-hidden="true" class="absolute -inset-3 rounded-[2rem] bg-sky-200/40 blur-2xl"></div>
-                    <div class="relative overflow-hidden rounded-3xl border-4 border-white shadow-xl">
-                        <img src="{{ asset('images/hero-flight.svg') }}" width="900" height="600" fetchpriority="high"
-                             alt="Ilustrasi pesawat terbang di langit Nusantara"
-                             class="h-64 w-full object-cover sm:h-80">
+                    <div aria-hidden="true" class="absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-sky-200/45 via-amber-200/35 to-sky-100/40 blur-2xl"></div>
+                    <div class="group relative aspect-[3/2] w-full overflow-hidden rounded-3xl border-4 border-white bg-slate-900 shadow-xl">
+                        <img src="{{ asset('images/pesawat-hero.webp') }}"
+                             width="900" height="600"
+                             loading="eager" fetchpriority="high" decoding="async"
+                             alt="Pesawat komersial di landasan pacu saat matahari terbenam"
+                             class="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105">
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/50 via-slate-950/15 to-transparent"></div>
                     </div>
 
-                    <div class="absolute -bottom-5 left-4 right-4 rounded-2xl border border-white/70 bg-white/95 p-3 shadow-xl backdrop-blur sm:left-6 sm:right-auto sm:w-64">
+                    <div class="absolute -bottom-5 left-4 right-4 z-10 rounded-2xl border border-white/70 bg-white/95 p-3 shadow-xl backdrop-blur sm:left-6 sm:right-auto sm:w-64">
                         <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                             <span>Boarding pass</span>
                             <span class="inline-flex items-center gap-1 text-emerald-600"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>On time</span>

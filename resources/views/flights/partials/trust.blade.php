@@ -48,9 +48,10 @@
             </dl>
         </div>
 
-        <div class="overflow-hidden rounded-3xl border border-slate-100 shadow-md">
-            <img src="{{ asset('images/about-route.svg') }}" alt="Peta jaringan rute domestik Jak Sabee.com"
-                 width="800" height="600" loading="lazy" class="h-72 w-full object-cover sm:h-80">
+        <div class="group overflow-hidden rounded-3xl border border-slate-100 bg-slate-100 shadow-md">
+            <img src="{{ asset('images/about-route.webp') }}" alt="Penerbangan domestik Jak Sabee.com melintasi Nusantara"
+                 width="800" height="600" loading="lazy" decoding="async"
+                 class="h-72 w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 sm:h-80">
         </div>
     </div>
 </section>

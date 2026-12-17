@@ -18,11 +18,8 @@
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
             <a href="{{ route('flights.index') }}"
                class="group inline-flex shrink-0 items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950 text-sky-400 shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
-                    </svg>
-                </span>
+                <img src="{{ asset('favicon.svg') }}" alt="" width="36" height="36"
+                     class="h-9 w-9 shrink-0 rounded-xl shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
                 <span class="text-xl font-extrabold tracking-tight text-slate-950"><span class="text-sky-600">Jak</span> Sabee<span class="text-slate-400">.com</span></span>
             </a>
 
@@ -131,8 +128,10 @@
         <div class="max-w-6xl mx-auto px-4 py-10">
             <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="lg:col-span-2">
-                    <a href="{{ route('flights.index') }}" class="text-xl font-extrabold tracking-tight">
-                        <span class="text-sky-600">Jak</span> Sabee<span class="text-slate-400">.com</span>
+                    <a href="{{ route('flights.index') }}" class="inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-slate-950">
+                        <img src="{{ asset('favicon.svg') }}" alt="" width="32" height="32"
+                             class="h-8 w-8 shrink-0 rounded-lg shadow-sm">
+                        <span><span class="text-sky-600">Jak</span> Sabee<span class="text-slate-400">.com</span></span>
                     </a>
                     <p class="mt-3 max-w-sm text-sm leading-relaxed text-slate-500">
                         Pesan tiket pesawat domestik dengan mudah, cepat, dan aman — dari pencarian jadwal

@@ -115,8 +115,8 @@ class HomeHighlightsTest extends TestCase
             $this->assertStringNotContainsString('images.unsplash.com', $html);
             $this->assertStringNotContainsString('ui-avatars.com', $html);
 
-            preg_match_all('#/images/[A-Za-z0-9/_-]+\.svg#', $html, $matches);
-            $this->assertNotEmpty($matches[0], "Halaman {$path} harus memakai ilustrasi SVG lokal.");
+            preg_match_all('#/images/[A-Za-z0-9/_-]+\.(?:svg|webp)#', $html, $matches);
+            $this->assertNotEmpty($matches[0], "Halaman {$path} harus memakai aset gambar lokal.");
 
             foreach (array_unique($matches[0]) as $asset) {
                 $this->assertFileExists(public_path(ltrim($asset, '/')), "Aset {$asset} tidak ditemukan.");

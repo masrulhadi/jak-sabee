@@ -52,11 +52,8 @@
                     <div class="flex justify-center">
                         <a href="{{ route('landing') }}"
                            class="group inline-flex items-center gap-3 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-4">
-                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-950 text-sky-400 shadow-lg shadow-slate-900/15 transition-transform duration-200 group-hover:-translate-y-0.5">
-                                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
-                                </svg>
-                            </span>
+                            <img src="{{ asset('favicon.svg') }}" alt="" width="44" height="44"
+                                 class="h-11 w-11 shrink-0 rounded-2xl shadow-lg shadow-slate-900/15 transition-transform duration-200 group-hover:-translate-y-0.5">
                             <span class="text-xl font-extrabold tracking-tight text-slate-950">
                                 <span class="text-sky-600">Jak</span> Sabee<span class="text-slate-400">.com</span>
                             </span>
