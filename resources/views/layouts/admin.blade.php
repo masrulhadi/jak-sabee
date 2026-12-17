@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Jak Sabee Admin') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -69,9 +70,17 @@
             <!-- Topbar -->
             <header class="h-16 bg-white shadow-sm flex items-center justify-between px-8">
                 <h1 class="text-xl font-semibold text-slate-900">@yield('header')</h1>
+                @php
+                    $adminInitials = collect(preg_split('/\s+/', trim(Auth::user()->name)) ?: [])
+                        ->filter()
+                        ->take(2)
+                        ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+                        ->implode('');
+                @endphp
                 <div class="flex items-center space-x-4">
                     <span class="text-sm text-slate-500">{{ Auth::user()->name }}</span>
-                    <img class="h-8 w-8 rounded-full" src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name) }}&background=0284c7&color=fff" alt="">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-sky-600 text-[11px] font-bold text-white ring-2 ring-sky-100"
+                          title="{{ Auth::user()->name }}" aria-hidden="true">{{ $adminInitials ?: '?' }}</span>
                 </div>
             </header>
 

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="Ilustrasi Pura Bali">
+    <defs>
+        <linearGradient id="bali-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#e0f2fe"/>
+            <stop offset="1" stop-color="#f8fafc"/>
+        </linearGradient>
+        <linearGradient id="bali-sea" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#38bdf8"/>
+            <stop offset="1" stop-color="#0369a1"/>
+        </linearGradient>
+    </defs>
+
+    <rect width="480" height="320" fill="url(#bali-sky)"/>
+    <circle cx="380" cy="70" r="52" fill="#fde68a" opacity=".45"/>
+    <circle cx="380" cy="70" r="30" fill="#fbbf24"/>
+    <path d="M0 214c54-14 96-6 150 8s104 24 158 8 108-24 172-4v94H0z" fill="#bae6fd"/>
+    <rect y="238" width="480" height="82" fill="url(#bali-sea)"/>
+
+    <g stroke="#e0f2fe" stroke-width="3" stroke-linecap="round" opacity=".55" fill="none">
+        <path d="M236 256h72"/>
+        <path d="M286 274h96"/>
+        <path d="M214 292h60"/>
+        <path d="M330 300h84"/>
+    </g>
+
+    <path d="M0 320V236c46 2 92 12 134 30 44 19 82 36 118 54z" fill="#0f172a"/>
+
+    <g fill="#0f172a">
+        <rect x="50" y="238" width="148" height="30"/>
+        <path d="M62 238h124l-13-20H75z"/>
+        <path d="M82 218h84l-12-19H94z"/>
+        <path d="M102 199h44l-9-17h-26z"/>
+        <path d="M117 182h14l-7-18z"/>
+        <path d="M124 158l-9-11h18z"/>
+    </g>
+    <rect x="108" y="246" width="18" height="22" rx="1" fill="#7dd3fc"/>
+    <rect x="136" y="246" width="18" height="22" rx="1" fill="#38bdf8" opacity=".7"/>
+
+    <g fill="#0f172a">
+        <rect x="372" y="228" width="108" height="18" rx="9"/>
+        <path d="M424 229c-3-26 3-44 14-60" stroke="#0f172a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M438 169c-14-10-28-14-42-13 6 12 20 18 42 13z"/>
+        <path d="M438 169c14-10 30-12 44-8-8 11-24 15-44 8z"/>
+        <path d="M438 169c-4-16 0-28 10-38 5 12 2 25-10 38z"/>
+        <path d="M438 169c10-12 22-16 34-16-5 12-18 19-34 16z"/>
+        <circle cx="430" cy="177" r="4"/>
+        <circle cx="444" cy="178" r="4"/>
+    </g>
+</svg>

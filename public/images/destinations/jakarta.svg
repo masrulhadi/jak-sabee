@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="Ilustrasi Monas Jakarta">
+    <defs>
+        <linearGradient id="cgk-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#e0f2fe"/>
+            <stop offset="1" stop-color="#f8fafc"/>
+        </linearGradient>
+        <linearGradient id="cgk-monas" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#1e293b"/>
+            <stop offset="1" stop-color="#020617"/>
+        </linearGradient>
+    </defs>
+
+    <rect width="480" height="320" fill="url(#cgk-sky)"/>
+    <circle cx="396" cy="70" r="48" fill="#fde68a" opacity=".4"/>
+    <circle cx="396" cy="70" r="26" fill="#fbbf24"/>
+
+    <g fill="#bae6fd">
+        <rect x="34" y="196" width="38" height="78"/>
+        <rect x="80" y="170" width="26" height="104"/>
+        <rect x="114" y="204" width="46" height="70"/>
+        <rect x="330" y="182" width="34" height="92"/>
+        <rect x="372" y="158" width="26" height="116"/>
+        <rect x="406" y="200" width="42" height="74"/>
+    </g>
+    <g fill="#7dd3fc">
+        <rect x="52" y="208" width="6" height="8"/>
+        <rect x="64" y="208" width="6" height="8"/>
+        <rect x="86" y="184" width="6" height="8"/>
+        <rect x="126" y="216" width="6" height="8"/>
+        <rect x="142" y="216" width="6" height="8"/>
+        <rect x="342" y="194" width="6" height="8"/>
+        <rect x="382" y="172" width="6" height="8"/>
+        <rect x="418" y="212" width="6" height="8"/>
+    </g>
+
+    <g>
+        <path d="M222 274h36l-6-128h-24z" fill="url(#cgk-monas)"/>
+        <rect x="214" y="262" width="52" height="12" rx="2" fill="#0f172a"/>
+        <rect x="226" y="140" width="28" height="10" rx="2" fill="#0f172a"/>
+        <path d="M232 140h16l-2-10h-12z" fill="#0f172a"/>
+        <path d="M236 126h8l-4-12z" fill="#fbbf24"/>
+        <path d="M233 114h14v4h-14z" fill="#f59e0b"/>
+        <path d="M240 96c6 4 10 10 10 16-4-3-7-4-10-4z" fill="#fde68a"/>
+    </g>
+
+    <rect y="274" width="480" height="46" fill="#e2e8f0"/>
+    <rect y="274" width="480" height="4" fill="#cbd5e1"/>
+</svg>
